@@ -885,7 +885,7 @@ function mergeSongs(A, B){
 }
 // Partitions : notes de mélodie en notes de duduk écrites (w, Do = six doigts + pouce = 60), durée en temps (d) facultative.
 const validScore = s => s && typeof s.id === 'string' && typeof s.name === 'string' && Array.isArray(s.notes) && s.notes.length <= 2000
-  && s.notes.every(n => n && (n.bar == null || typeof n.bar === 'boolean') && typeof n.w === 'number' && n.w >= 36 && n.w <= 96 && (n.d == null || (typeof n.d === 'number' && n.d > 0 && n.d < 64)));
+  && s.notes.every(n => n && (n.bar == null || typeof n.bar === 'boolean') && typeof n.w === 'number' && n.w >= 36 && n.w <= 96 && (n.d == null || (typeof n.d === 'number' && n.d > 0 && n.d < 64)) && (n.r == null || (typeof n.r === 'number' && n.r > 0 && n.r < 64)));
 function mergePrefs(a, b){
   const base = (a.u || 0) > (b.u || 0) ? a : b, other = base === a ? b : a, out = JSON.parse(JSON.stringify(base));
   for (const d in other.practice) out.practice[d] = Math.max(out.practice[d] || 0, other.practice[d]);
@@ -2355,12 +2355,14 @@ function renderSongs(){
 
 /* ---------- Partitions : saisie, import, portée ---------- */
 const SCORE_LO = 55, SCORE_HI = 74; // tessiture écrite du duduk : Sol grave (trou d’accord) au Ré aigu (lèvres)
-// Bibliothèque : partitions fournies avec l’app. Notation « C4:1.5 » (note écrite duduk : durée en noires), « | » = barre de mesure.
+// Bibliothèque : partitions fournies avec l’app. Notation « C4:1.5 » (note écrite duduk : durée en noires), « R:1 » = silence, « | » = barre de mesure.
+// Un silence s’ajoute à la note d’avant (champ r, en temps) : il compte dans le défilement en rythme et se dessine sur la portée.
 function presetNotes(str){
   const STEP = {C:0, D:2, E:4, F:5, G:7, A:9, B:11}, out = [];
   let bar = false;
   for (const t of str.trim().split(/\s+/)) {
     if (t === '|') { bar = true; continue; }
+    const rs = t.match(/^R:([\d.]+)$/); if (rs) { if (out.length) out[out.length - 1].r = (out[out.length - 1].r || 0) + +rs[1]; continue; }
     const m = t.match(/^([A-G])(#|b)?(\d):([\d.]+)$/); if (!m) continue;
     const n = {w:(+m[3] + 1) * 12 + STEP[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0), d:+m[4]};
     if (bar && out.length) n.bar = true;
@@ -2371,9 +2373,13 @@ function presetNotes(str){
 const AKH_A = 'C4:1.5 D4:.5 D4:1 | D4:1 D4:2 | D4:1.5 F4:.5 E4:1 | F4:.5 D4:.5 D4:2 | E4:1 F4:1 G4:1 | G4:.5 A4:.5 F4:1.5 E4:.5 | F4:1.5 G4:.5 E4:1 | F4:.5 D4:.5 D4:2 |';
 const AKH_B1 = 'G4:1.5 G4:.5 G4:1 | E4:.5 G4:.5 F4:2 | E4:1 F4:1 G4:1 | E4:.5 G4:.5 F4:2 | E4:1 F4:1 G4:1 | G4:.5 A4:.5 F4:1.5 E4:.5 | F4:1.5 G4:.5 E4:1 | F4:.5 D4:.5 D4:2 |';
 const AKH_B2 = 'Bb4:1.5 Bb4:.5 Bb4:1 | G4:.5 Bb4:.5 A4:2 | G4:1 A4:1 Bb4:1 | G4:.5 Bb4:.5 A4:2 | G4:1 A4:1 Bb4:1 | Bb4:.5 C5:.5 A4:1.5 G4:.5 | A4:1.5 Bb4:.5 G4:1 | A4:.5 F4:.5 F4:2 |';
+// Ervoum Em (Komitas), pour 2 duduks en La, parties 1 et 2 à l’unisson, dam Mi. Mesures à 8/4 ; notes liées par une liaison de tenue fusionnées.
+const ERVOUM = 'E4:.5 G4:.5 G4:1 G4:2 A4:.5 G4:1.5 A4:.5 G4:1.5 | G4:.5 F4:.5 F4:.5 E4:.5 E4:.5 G4:.5 G4:1 G4:.5 F4:.5 F4:.5 E4:.5 E4:1 R:1 | '
+  + 'E4:.5 G4:.5 G4:1 G4:2 A4:.5 G4:1.5 A4:.25 C5:.25 G4:1.5 | G4:.25 A4:.25 F4:.5 F4:.5 E4:.5 E4:.25 A4:.25 G4:.5 G4:1 G4:.25 A4:.25 F4:.5 F4:.25 G4:.25 E4:.5 E4:1 R:1 |';
 const PRESET_SCORES = [
   {id:'akh-nare-1', name:'Akh Naré-Naré · Duduk 1', notes:presetNotes([AKH_A, AKH_A, AKH_B1, AKH_B1].join(' '))},
-  {id:'akh-nare-2', name:'Akh Naré-Naré · Duduk 2', notes:presetNotes([AKH_A, AKH_A, AKH_B2, AKH_B2].join(' '))}
+  {id:'akh-nare-2', name:'Akh Naré-Naré · Duduk 2', notes:presetNotes([AKH_A, AKH_A, AKH_B2, AKH_B2].join(' '))},
+  {id:'ervoum-em', name:'Ervoum Em · Komitas (dam Mi)', notes:presetNotes(ERVOUM)}
 ];
 function seedScores(){
   let added = false;
@@ -2445,7 +2451,7 @@ function parseMusicXML(text){
         if (el.tagName === 'attributes') { const dv = +tx(el, 'divisions'); if (dv > 0) div = dv; continue; }
         if (el.tagName !== 'note' || q(el, 'chord') || q(el, 'grace')) continue;
         const voice = tx(el, 'voice'); if (voice && voice !== '1') continue;
-        if (q(el, 'rest')) continue;
+        if (q(el, 'rest')) { const rb = (+tx(el, 'duration') || 0) / div; if (rb > 0 && notes.length) notes[notes.length - 1].r = (notes[notes.length - 1].r || 0) + rb; continue; }
         const p = q(el, 'pitch'); if (!p) continue;
         const m = (+tx(p, 'octave') + 1) * 12 + (STEP[tx(p, 'step').toUpperCase()] || 0) + Math.round(+tx(p, 'alter') || 0);
         const beats = (+tx(el, 'duration') || 0) / div;
@@ -2466,7 +2472,7 @@ function addScoresFromParts(title, parts, suffix){
     const raw = pt.notes.map(n => P.scoreSrc === 'piano' ? n.m + shift() : n.m), fit = fitRange(raw);
     if (fit.by) moved = true;
     const name = ((title || 'Partition') + (parts.length > 1 && pt.name ? ` · ${pt.name}` : parts.length > 1 ? ` · voix ${made.length + 1}` : '') + (suffix || '')).slice(0, 60);
-    const sc = {id:newId(), name, notes:fit.ws.map((w, i) => { const n = {w, d:pt.notes[i].d > 0 ? Math.round(pt.notes[i].d * 1000) / 1000 : null}; if (pt.notes[i].bar) n.bar = true; return n; }), u:Date.now()};
+    const sc = {id:newId(), name, notes:fit.ws.map((w, i) => { const n = {w, d:pt.notes[i].d > 0 ? Math.round(pt.notes[i].d * 1000) / 1000 : null}; if (pt.notes[i].bar) n.bar = true; if (pt.notes[i].r > 0) n.r = Math.round(pt.notes[i].r * 1000) / 1000; return n; }), u:Date.now()};
     SCORES.push(sc); made.push(sc);
   }
   Store.save('songs');
@@ -2509,15 +2515,18 @@ async function importScoreFile(file){
   } catch (e) { toast('Ce fichier n’a pas pu être lu. Il faut un fichier MusicXML (.musicxml, .xml ou .mxl).'); }
 }
 // Portée en clé de sol, notes écrites du duduk. Couleur selon le résultat du suivi.
+const STAFF_DX = 34, STAFF_X0 = 52;
+function staffXs(sc){ const xs = []; let x = STAFF_X0; for (const n of sc.notes) { xs.push(x); x += STAFF_DX * (n.r ? 2 : 1); } xs.push(x); return xs; }
+const staffX = (sc, i) => staffXs(sc)[clamp(i, 0, sc.notes.length)];
 const SPELL = [[0, ''], [0, '♯'], [1, ''], [2, '♭'], [2, ''], [3, ''], [3, '♯'], [4, ''], [4, '♯'], [5, ''], [6, '♭'], [6, '']];
 function staffSVG(sc, res, cur, marks){
-  const notes = sc.notes, dx = 34, x0 = 52, W = x0 + Math.max(1, notes.length) * dx + 16, yB = 78, hs = 5;
+  const notes = sc.notes, dx = STAFF_DX, X = staffXs(sc), W = X[notes.length] + (notes.length ? 0 : dx) + 16, yB = 78, hs = 5;
   const yOf = dn => yB - (dn - 30) * hs;
   let s = `<svg class="staff" viewBox="0 0 ${W} 128" width="${W}" role="img" aria-label="Portée de la partition">`;
   for (let i = 0; i < 5; i++) s += `<line class="sl" x1="4" x2="${W - 4}" y1="${yB - i * 10}" y2="${yB - i * 10}"/>`;
   s += `<text class="clef" x="6" y="${yB + 9}">𝄞</text>`;
   notes.forEach((n, i) => {
-    const [L, acc] = SPELL[pcOf(n.w)], dn = Math.floor(n.w / 12 - 1) * 7 + L, x = x0 + i * dx, y = yOf(dn);
+    const [L, acc] = SPELL[pcOf(n.w)], dn = Math.floor(n.w / 12 - 1) * 7 + L, x = X[i], y = yOf(dn);
     const r = res && res[i], cls = r ? (r.skip ? 'skip' : centCls(r.dev) || 'ok') : '';
     if (n.bar) s += `<line class="sl" x1="${x - dx / 2}" x2="${x - dx / 2}" y1="${yB - 40}" y2="${yB}"/>`;
     let g = `<g class="nt ${cls}${i === cur ? ' cur' : ''}" data-si="${i}"><rect x="${x - 15}" y="0" width="30" height="128" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="10"/>`;
@@ -2530,6 +2539,7 @@ function staffSVG(sc, res, cur, marks){
     if (marks && marks[i]) g += `<text class="rmk" x="${x}" y="113" text-anchor="middle">${marks[i]}</text>`;
     g += `<text class="lab" x="${x}" y="124" text-anchor="middle">${esc(noteName(toConcert(n.w)))}</text></g>`;
     s += g;
+    if (n.r) s += `<g class="rest" aria-label="silence"><path class="st" fill="none" stroke-linejoin="round" style="stroke-width:2.2" d="M${x + dx - 2} ${yB - 33} l4.5 5.5 l-4 5 l4.5 5.5 c-3 -1.5 -6 0 -2.5 4"/><text class="lab" x="${x + dx}" y="124" text-anchor="middle">${n.r === 1 ? 'soupir' : n.r === .5 ? '½ soupir' : esc(durName(n.r))}</text></g>`;
   });
   return s + '</svg>';
 }
@@ -2672,7 +2682,7 @@ function renderScore(){
       : hasD ? 'Notes seules : l’app suit les notes sans regarder leur durée. Elle passe à la suivante quand tu changes de note, ou quand tu rejoues la même avec un coup de langue.' : 'Cette partition n’a pas de durées : l’app suit les notes seules. Importe un fichier MusicXML pour avoir aussi le rythme.')}
       ${fr(' Vert : à 10 cents près ; orange : à 25 ; rouge : au-delà. Touche une note de la portée pour reprendre à partir d’elle. Avec le dam sur le haut-parleur, mets des écouteurs.')}</p></div>`;
   const wrap = $('#staffWrap');
-  if (wrap) { const x = 52 + idx * 34 - wrap.clientWidth / 2; wrap.scrollLeft = Math.max(0, x); }
+  if (wrap) { const x = staffX(s, idx) - wrap.clientWidth / 2; wrap.scrollLeft = Math.max(0, x); }
 }
 const DUR_NAMES = {0.25:'double croche', 0.5:'croche', 0.75:'croche pointée', 1:'noire', 1.5:'noire pointée', 2:'blanche', 3:'blanche pointée', 4:'ronde'};
 const durName = d => DUR_NAMES[d] || `${fmt1.format(d).replace(',0', '')}${NB}temps`;
@@ -2804,7 +2814,7 @@ const Follow = {
       const r = this.res[i], d = s.notes[i].d; if (!r || r.skip || r.onset == null || d == null) continue;
       const nx = this.res[i + 1];
       let dur = r.end - r.onset;
-      if (nx && nx.onset != null && (!r.sil || nx.onset - r.end < 0.6)) dur = nx.onset - r.onset;
+      if (nx && nx.onset != null && !s.notes[i].r && (!r.sil || nx.onset - r.end < 0.6)) dur = nx.onset - r.onset;
       else if (i === s.notes.length - 1 || !nx) dur = Math.max(dur, 0);
       items.push({i, d, dur, last:!nx || nx.onset == null});
     }
@@ -2862,7 +2872,7 @@ const Rhy = {
   bpm(){ return Math.max(20, Math.round(P.scoreBpm * P.rhySpeed)); },
   // Décalage entre le son réellement joué et sa lecture au micro : mesuré par le calibrage, sinon estimé.
   lat(){ if (P.micLat >= 0) return P.micLat / 1000; const c = AE.ctx; return (c ? (c.outputLatency || 0) + (c.baseLatency || 0) : 0.02) + 0.05; },
-  layout(s){ let pos = 0; const on = [], du = []; for (const n of s.notes) { const d = n.d != null ? n.d : 1; on.push(pos); du.push(d); pos += d; } return {on, du}; },
+  layout(s){ let pos = 0; const on = [], du = [], rs = []; for (const n of s.notes) { const d = n.d != null ? n.d : 1; on.push(pos); du.push(d); rs.push(n.r || 0); pos += d + (n.r || 0); } return {on, du, rs}; },
   bars(s, lay){
     const starts = [0]; s.notes.forEach((n, i) => { if (n.bar && i) starts.push(lay.on[i]); });
     const cnt = {}; for (let k = 1; k < starts.length; k++) { const l = Math.round(starts[k] - starts[k - 1]); if (l >= 2 && l <= 7) cnt[l] = (cnt[l] || 0) + 1; }
@@ -2880,7 +2890,7 @@ const Rhy = {
     if (!ok) { renderScore(); return; }
     const n = s.notes.length, lay = this.lay = this.layout(s), bb = this.bb = this.bars(s, lay);
     this.a = this.loop ? this.loop.a : clamp(this.from, 0, n - 1); this.b = this.loop ? this.loop.b : n - 1;
-    this.Lb = lay.on[this.b] + lay.du[this.b] - lay.on[this.a];
+    this.Lb = lay.on[this.b] + lay.du[this.b] + lay.rs[this.b] - lay.on[this.a];
     this.beat = 60 / this.bpm(); this.cin = bb.beats;
     const ctx = AE.ctx; this.tc = ctx.currentTime + 0.3; this.T0 = this.tc + this.cin * this.beat;
     this.clear(); this.k = 0; this.jp = 0; this.ji = this.a; this.env = []; this.dip = false;
@@ -2921,7 +2931,7 @@ const Rhy = {
     if (!this.loop && p > 0) return {end:true};
     const pos = this.lay.on[this.a] + (t - this.T0 - p * tot) / this.beat;
     let i = this.a; while (i < this.b && this.lay.on[i + 1] <= pos) i++;
-    return {p, i, fr:clamp((pos - this.lay.on[i]) / this.lay.du[i], 0, 1)};
+    return {p, i, fr:clamp((pos - this.lay.on[i]) / (this.lay.du[i] + this.lay.rs[i]), 0, 1)};
   },
   frame(){
     if (!this.on) return;
@@ -2930,7 +2940,7 @@ const Rhy = {
     if (w.count) { this.setBig(String(Math.min(w.count, this.cin)), 'count'); }
     else if (!w.end) {
       if (w.i !== this.ci) { this.ci = w.i; this.drawStaff(); this.setBig(null); }
-      const x = 52 + w.i * 34 + w.fr * 34 - 17;
+      const x = staffX(this.score, w.i) - 17 + w.fr * (staffX(this.score, w.i + 1) - staffX(this.score, w.i));
       if (head) { head.setAttribute('x1', x); head.setAttribute('x2', x); }
       if (wrap) wrap.scrollLeft = Math.max(0, x - wrap.clientWidth * 0.35);
     }
@@ -3060,7 +3070,7 @@ function rhyStaff(s){
   const R = Rhy, cur = R.on && R.ci >= 0 ? R.ci : R.done ? -1 : R.from;
   let svg = staffSVG(s, R.res, cur, R.marks);
   const H = R.loop || R.pick === 2 ? (R.loop || {a:R.pickA, b:R.pickA}) : null;
-  if (H) { const x1 = 52 + H.a * 34 - 17, x2 = 52 + H.b * 34 + 17; svg = svg.replace(/(<svg[^>]*>)/, `$1<rect class="loopband" x="${x1}" y="2" width="${x2 - x1}" height="124" rx="8"/>`); }
+  if (H) { const x1 = staffX(s, H.a) - 17, x2 = staffX(s, H.b + 1) - 17; svg = svg.replace(/(<svg[^>]*>)/, `$1<rect class="loopband" x="${x1}" y="2" width="${x2 - x1}" height="124" rx="8"/>`); }
   if (R.on) svg = svg.replace('</svg>', `<line class="phead" id="rhHead" x1="0" x2="0" y1="4" y2="124"/></svg>`);
   return svg;
 }
@@ -3122,7 +3132,7 @@ function renderRhy(v, s){
     <p class="section-f">${fr(`En rythme : après le décompte, le curseur avance seul ; joue chaque note au moment où il l’atteint et tiens-la jusqu’à la suivante. Chaque note est jugée sur la justesse (couleur), l’attaque (« tôt », « tard », « liée » si une note répétée n’est pas rejouée) et la tenue. Le morceau continue même si tu décroches. ${hasD ? '' : 'Cette partition n’a pas de durées : chaque note compte pour un temps. '}Choisis un passage pour le jouer en boucle, ralentis à 50 ou 75${NB}%, et calibre une fois la latence avec ton micro ou tes écouteurs. Touche une note pour partir de là.`)}</p>
     </div>`;
   const wrap = $('#staffWrap'), i0 = R.loop ? R.loop.a : R.from;
-  if (wrap && !R.on) wrap.scrollLeft = Math.max(0, 52 + i0 * 34 - wrap.clientWidth * 0.35);
+  if (wrap && !R.on) wrap.scrollLeft = Math.max(0, staffX(s, i0) - wrap.clientWidth * 0.35);
 }
 function modeSegHTML(){
   return `<div class="seg mode-seg" role="radiogroup" aria-label="Mode de jeu"><button role="radio" data-sview="wait" aria-checked="${P.scoreView !== 'play'}">Attente</button><button role="radio" data-sview="play" aria-checked="${P.scoreView === 'play'}">En rythme</button></div>`;
@@ -3989,7 +3999,7 @@ function start(data){
   if (migrateSongs() | seedScores()) Store.save('songs');
   bind(); renderAll(); route();
   try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({off:ui.off, set:ui.set, mode:ui.mode, tonic:ui.tonic, sBpm:ui.sBpm, ex:ui.ex, guide:ui.guide})); } catch (e) {}
-  if (/[?&]test\b/.test(location.search)) window.__duduk = {Follow, Rhy, AE, parseNoteText, parseMusicXML, unzipXML, get SCORES(){ return SCORES; }, P, Recs, Dam, Drill, Practice, Lead, ui, Tuner, DSP, Store, Backup, Metro, Scale, mergeSongs, mergePrefs, cleanPrefs, needWake, get wakeLock(){ return wakeLock; }, get SONG_DEL(){ return SONG_DEL; }, analyzeAudio, analyzeIntonation, summarizeIntonation, bakeLoop, importRecs, get SONGS(){ return SONGS; }, noteTXT, gridNotes, todayDone, dayKey};
+  if (/[?&]test\b/.test(location.search)) window.__duduk = {Follow, Rhy, AE, toConcert, parseNoteText, parseMusicXML, unzipXML, get SCORES(){ return SCORES; }, P, Recs, Dam, Drill, Practice, Lead, ui, Tuner, DSP, Store, Backup, Metro, Scale, mergeSongs, mergePrefs, cleanPrefs, needWake, get wakeLock(){ return wakeLock; }, get SONG_DEL(){ return SONG_DEL; }, analyzeAudio, analyzeIntonation, summarizeIntonation, bakeLoop, importRecs, get SONGS(){ return SONGS; }, noteTXT, gridNotes, todayDone, dayKey};
   const ready = Store.init();
   if (ready && ready.then) ready.then(() => { if (Store.mode !== 'pending') maybeWelcome(); }); else maybeWelcome();
   Recs.ensure();
