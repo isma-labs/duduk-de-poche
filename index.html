@@ -2376,10 +2376,18 @@ const AKH_B2 = 'Bb4:1.5 Bb4:.5 Bb4:1 | G4:.5 Bb4:.5 A4:2 | G4:1 A4:1 Bb4:1 | G4:
 // Ervoum Em (Komitas), pour 2 duduks en La, parties 1 et 2 à l’unisson, dam Mi. Mesures à 8/4 ; notes liées par une liaison de tenue fusionnées.
 const ERVOUM = 'E4:.5 G4:.5 G4:1 G4:2 A4:.5 G4:1.5 A4:.5 G4:1.5 | G4:.5 F4:.5 F4:.5 E4:.5 E4:.5 G4:.5 G4:1 G4:.5 F4:.5 F4:.5 E4:.5 E4:1 R:1 | '
   + 'E4:.5 G4:.5 G4:1 G4:2 A4:.5 G4:1.5 A4:.25 C5:.25 G4:1.5 | G4:.25 A4:.25 F4:.5 F4:.5 E4:.5 E4:.25 A4:.25 G4:.5 G4:1 G4:.25 A4:.25 F4:.5 F4:.25 G4:.25 E4:.5 E4:1 R:1 |';
+// Akh intch lav e (chanson traditionnelle), pour 2 duduks en La, dam Ré. 24 mesures à 3/4, Si♭ à la clé.
+const LAV_A1 = 'F4:1 E4:1 D4:1 | A4:3 | G4:1 A4:1 Bb4:1 | A4:3 | F4:1 E4:1 D4:1 | A4:3 | G4:1 A4:1 Bb4:1 | A4:3 |';
+const LAV_B1 = 'A4:1 G4:1 F4:1 | G4:3 | A4:1 F4:1 E4:1 | F4:3 | F4:1 E4:1 D4:1 | A4:3 | E4:1 F4:1 E4:1 | D4:3 |';
+const LAV_A2 = 'D4:1 C#4:1 Bb3:1 | A3:3 | Bb3:1 Bb3:1 Bb3:1 | A3:3 | D4:1 C#4:1 Bb3:1 | A3:3 | Bb3:1 Bb3:1 Bb3:1 | A3:3 |';
+const LAV_B2 = 'F4:1 E4:1 D4:1 | E4:3 | E4:1 D4:1 C#4:1 | D4:3 | D4:1 C#4:1 Bb3:1 | A3:3 |';
+const LAV_END2 = ['A3:1 Bb3:1 C#4:1 | D4:3 |', 'A3:1 Bb3:1 Bb3:1 | A3:3 |']; // Duduk 2 : la seconde fois finit sur La grave
 const PRESET_SCORES = [
   {id:'akh-nare-1', name:'Akh Naré-Naré · Duduk 1', notes:presetNotes([AKH_A, AKH_A, AKH_B1, AKH_B1].join(' '))},
   {id:'akh-nare-2', name:'Akh Naré-Naré · Duduk 2', notes:presetNotes([AKH_A, AKH_A, AKH_B2, AKH_B2].join(' '))},
-  {id:'ervoum-em', name:'Ervoum Em · Komitas (dam Mi)', notes:presetNotes(ERVOUM)}
+  {id:'ervoum-em', name:'Ervoum Em · Komitas (dam Mi)', notes:presetNotes(ERVOUM)},
+  {id:'akh-intch-1', name:'Akh intch lav e · Duduk 1 (dam Ré)', notes:presetNotes([LAV_A1, LAV_B1, LAV_B1].join(' '))},
+  {id:'akh-intch-2', name:'Akh intch lav e · Duduk 2 (dam Ré)', notes:presetNotes([LAV_A2, LAV_B2, LAV_END2[0], LAV_B2, LAV_END2[1]].join(' '))}
 ];
 function seedScores(){
   let added = false;
