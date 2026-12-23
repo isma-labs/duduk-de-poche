@@ -1,0 +1,15 @@
+{
+  "name": "Duduk de poche",
+  "short_name": "Duduk",
+  "description": "Dam, partitions suivies au micro, doigtés, rythme et guide pour le duduk.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f0ea",
+  "theme_color": "#f5f0ea",
+  "icons": [
+    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
