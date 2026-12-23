@@ -7,6 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Duduk">
 <title>Duduk de poche</title>
+<meta name="theme-color" content="#f5f0ea" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#12100e" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
 <style>
 :root{
   /* Interface sobre, façon iOS : fonds gris groupés, cartes blanches, une seule couleur d’accent,
@@ -443,11 +448,11 @@ label.row{cursor:pointer}
 :root{
   --bg:#f5f0ea; --card:#fffdfa; --ink:#1d1611; --muted:#6c6157; --line:#e4dace; --accent:#b4471b; --on-accent:#fff;
   --fill:#efe7de; --track:#e4d9cd; --raised:#fffdfa; --tint:rgba(180,71,27,.10); --tile:#fffdfa; --tile-alt:#ebe2d7;
-  --tabgray:#9a8e83; --bar:rgba(250,246,241,.92);
+  --tabgray:#74685d; --ok:#1c7434; --warn:#965d00; --danger:#c4281f; --bar:rgba(250,246,241,.92);
   --serif:"New York",ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;
   --sh:0 1px 2px rgba(74,44,20,.06),0 8px 24px -12px rgba(74,44,20,.18);
   --sh-btn:0 8px 18px -8px rgba(180,71,27,.65);
-  --grad:linear-gradient(180deg,#cb5d2a 0%,#ae4118 100%);
+  --grad:linear-gradient(180deg,#bd5020 0%,#a83d15 100%);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -473,7 +478,8 @@ label.row{cursor:pointer}
 .player{border-radius:22px;box-shadow:var(--sh);padding:18px 16px 16px}
 .staff-wrap,.fcard,.mini{border-radius:18px;box-shadow:var(--sh)}
 .tile{border-radius:14px;box-shadow:var(--sh)}
-.tile.alt{box-shadow:none}
+.tile.alt,.sw.alt{box-shadow:none;outline:1px dashed color-mix(in srgb,var(--muted) 60%,transparent);outline-offset:-1px}
+.tile.alt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tile[aria-pressed="true"],.chip[aria-checked="true"],.btn:not(.tint):not(.gray),.round.main,.nextbtn:not(:disabled){background:var(--grad);box-shadow:var(--sh-btn)}
 .nextbtn:disabled{background:var(--fill);color:var(--muted);opacity:1}
 .btn.tint{background:var(--tint);color:var(--accent)}
@@ -497,6 +503,26 @@ label.row{cursor:pointer}
 .sheet{border-radius:20px 20px 0 0}
 .dialog{border-radius:18px}
 .toast{border-radius:14px}
+.tab{font-size:11px}
+.staff .lab{font-size:11px}
+.staff .rmk{font-size:10px}
+.staff .tsig{font:700 21px/1 var(--serif);fill:var(--ink)}
+.staff .ksig{font-size:17px;fill:var(--ink)}
+.staff .acc{font-size:15px}
+.staff .beam{fill:var(--ink)}
+.staff .flag{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round}
+.staff .dot{fill:var(--ink)}
+.staff .rs{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.staff .rb{fill:var(--ink)}
+.staff .ok .dot{fill:var(--ok)} .staff .warn .dot{fill:var(--warn)} .staff .bad .dot{fill:var(--danger)}
+.staff .ok .flag{stroke:var(--ok)} .staff .warn .flag{stroke:var(--warn)} .staff .bad .flag{stroke:var(--danger)}
+.now{display:flex;align-items:center;justify-content:center;gap:18px;min-height:142px}
+.now .nfing{flex:none;width:33px;height:142px}
+.now .nfing svg{display:block;width:33px;height:142px}
+.now .big{min-width:112px}
+.chip[aria-pressed="true"]{background:var(--grad);color:var(--on-accent)}
+.score-chips .chip[aria-pressed="true"] sub{color:inherit}
+.edit-note{margin-top:10px}
 </style>
 </head>
 <body>
@@ -885,7 +911,7 @@ function mergeSongs(A, B){
 }
 // Partitions : notes de mélodie en notes de duduk écrites (w, Do = six doigts + pouce = 60), durée en temps (d) facultative.
 const validScore = s => s && typeof s.id === 'string' && typeof s.name === 'string' && Array.isArray(s.notes) && s.notes.length <= 2000
-  && s.notes.every(n => n && (n.bar == null || typeof n.bar === 'boolean') && typeof n.w === 'number' && n.w >= 36 && n.w <= 96 && (n.d == null || (typeof n.d === 'number' && n.d > 0 && n.d < 64)) && (n.r == null || (typeof n.r === 'number' && n.r > 0 && n.r < 64)));
+  && s.notes.every(n => n && (n.bar == null || typeof n.bar === 'boolean') && typeof n.w === 'number' && n.w >= 36 && n.w <= 96 && (n.d == null || (typeof n.d === 'number' && n.d > 0 && n.d < 64)) && (n.r == null || (typeof n.r === 'number' && n.r > 0 && n.r < 256)) && (n.br == null || (typeof n.br === 'number' && n.br >= 0 && n.br < 256)));
 function mergePrefs(a, b){
   const base = (a.u || 0) > (b.u || 0) ? a : b, other = base === a ? b : a, out = JSON.parse(JSON.stringify(base));
   for (const d in other.practice) out.practice[d] = Math.max(out.practice[d] || 0, other.practice[d]);
@@ -898,7 +924,7 @@ function mergePrefs(a, b){
   out.u = Math.max(a.u || 0, b.u || 0);
   return cleanPrefs(out);
 }
-const touch = s => { if (s) s.u = Date.now(); };
+const touch = s => { if (s) { s.u = Date.now(); delete s.orig; } };
 let SONGS = ((readLS(LS_S) || {}).list || []).filter(validSong);
 let SONG_DEL = cleanDel((readLS(LS_S) || {}).del);
 let SCORES = ((readLS(LS_S) || {}).scores || []).filter(validScore);
@@ -1918,7 +1944,7 @@ const Drill = {
       this.idx = i;
       const off = this.seq[i];
       selectOff(off, false);
-      if (P.drillRef) Lead.tapF(mtof(key().six + off), Math.min(1.8, this.dur * 0.3));
+      if (P.drillRef) Lead.tapF(damFreq(key().six + off), Math.min(1.8, this.dur * 0.3));
       renderDrill(); renderPlaying();
     }
     const bar = $('#dProg');
@@ -1935,7 +1961,7 @@ const Drill = {
 
 /* ---------- Accordeur au micro ---------- */
 // YIN en direct sur le micro (sans annulation d’écho ni gain auto, qui faussent la hauteur), médiane sur 5 lectures.
-const MIC_NO = 'Le micro n’est pas accessible ici. Autorise-le pour ce site (sur iPhone : Réglages, Safari, Micro). Si l’app tourne dans claude.ai, le micro y est peut-être bloqué : ouvre le fichier directement dans Safari.';
+const MIC_NO = 'Le micro n’est pas accessible ici. Autorise-le pour ce site (sur iPhone : Réglages, Safari, Micro). Si rien ne change, ouvre le lien dans Safari ou Chrome plutôt que depuis une messagerie.';
 const Tuner = {
   on:false, starting:false, stream:null, src:null, an:null, buf:null, x:null, timer:null, hist:[], miss:0, cur:null, owner:null, err:'',
   async start(owner){
@@ -2383,21 +2409,39 @@ const LAV_A2 = 'D4:1 C#4:1 Bb3:1 | A3:3 | Bb3:1 Bb3:1 Bb3:1 | A3:3 | D4:1 C#4:1 
 const LAV_B2 = 'F4:1 E4:1 D4:1 | E4:3 | E4:1 D4:1 C#4:1 | D4:3 | D4:1 C#4:1 Bb3:1 | A3:3 |';
 const LAV_END2 = ['A3:1 Bb3:1 C#4:1 | D4:3 |', 'A3:1 Bb3:1 Bb3:1 | A3:3 |']; // Duduk 2 : la seconde fois finit sur La grave
 const PRESET_SCORES = [
-  {id:'akh-nare-1', name:'Akh Naré-Naré · Duduk 1', notes:presetNotes([AKH_A, AKH_A, AKH_B1, AKH_B1].join(' '))},
-  {id:'akh-nare-2', name:'Akh Naré-Naré · Duduk 2', notes:presetNotes([AKH_A, AKH_A, AKH_B2, AKH_B2].join(' '))},
-  {id:'ervoum-em', name:'Ervoum Em · Komitas (dam Mi)', notes:presetNotes(ERVOUM)},
-  {id:'akh-intch-1', name:'Akh intch lav e · Duduk 1 (dam Ré)', notes:presetNotes([LAV_A1, LAV_B1, LAV_B1].join(' '))},
-  {id:'akh-intch-2', name:'Akh intch lav e · Duduk 2 (dam Ré)', notes:presetNotes([LAV_A2, LAV_B2, LAV_END2[0], LAV_B2, LAV_END2[1]].join(' '))}
+  {id:'akh-nare-1', v:2, sig:[3, 4], key:0, name:'Akh Naré-Naré · Duduk 1', notes:presetNotes([AKH_A, AKH_A, AKH_B1, AKH_B1].join(' '))},
+  {id:'akh-nare-2', v:2, sig:[3, 4], key:0, name:'Akh Naré-Naré · Duduk 2', notes:presetNotes([AKH_A, AKH_A, AKH_B2, AKH_B2].join(' '))},
+  {id:'ervoum-em', v:2, sig:[8, 4], key:0, name:'Ervoum Em · Komitas (dam Mi)', notes:presetNotes(ERVOUM)},
+  {id:'akh-intch-1', v:2, sig:[3, 4], key:-1, name:'Akh intch lav e · Duduk 1 (dam Ré)', notes:presetNotes([LAV_A1, LAV_B1, LAV_B1].join(' '))},
+  {id:'akh-intch-2', v:2, sig:[3, 4], key:-1, name:'Akh intch lav e · Duduk 2 (dam Ré)', notes:presetNotes([LAV_A2, LAV_B2, LAV_END2[0], LAV_B2, LAV_END2[1]].join(' '))}
 ];
+// Version (v) d'une partition fournie : l'augmenter à chaque correction, elle remplacera la copie de chacun s'il ne l'a pas modifiée.
+const presetCopy = p => { const c = JSON.parse(JSON.stringify(p)); delete c.v; c.pv = p.v; return c; };
+const presetOf = id => PRESET_SCORES.find(p => p.id === id) || null;
+const presetEdited = s => !!(presetOf(s.id) && (s.u || 0) > 1000 && !s.orig);
 function seedScores(){
-  let added = false;
-  for (const p of PRESET_SCORES) if (!SCORES.some(s => s.id === p.id) && !SONG_DEL[p.id]) { SCORES.push(Object.assign(JSON.parse(JSON.stringify(p)), {u:1})); added = true; }
-  return added;
+  let changed = false;
+  for (const p of PRESET_SCORES) {
+    const i = SCORES.findIndex(s => s.id === p.id), s = SCORES[i];
+    if (!s) { if (!SONG_DEL[p.id]) { SCORES.push(Object.assign(presetCopy(p), {u:p.v})); changed = true; } continue; }
+    if ((s.pv || 1) >= p.v) continue;
+    if (!presetEdited(s)) SCORES[i] = Object.assign(presetCopy(p), {u:s.orig ? Date.now() : p.v}, s.orig ? {orig:true} : {});
+    else { s.pv = p.v; if (!s.sig) { s.sig = p.sig; s.key = p.key; } }
+    changed = true;
+  }
+  return changed;
+}
+const missingPresets = () => PRESET_SCORES.filter(p => !SCORES.some(s => s.id === p.id));
+function restorePreset(p){
+  SCORES = SCORES.filter(s => s.id !== p.id).concat(Object.assign(presetCopy(p), {u:Date.now() + 1, orig:true}));
+  delete SONG_DEL[p.id];
 }
 function exampleScore(){ return {id:'sexemple', name:'Exemple : gamme du duduk', notes:[60, 62, 64, 65, 67, 65, 64, 62, 60].map(w => ({w, d:1})), example:true}; }
 function scoreById(id){ return id === 'sexemple' ? exampleScore() : SCORES.find(s => s.id === id) || null; }
 function currentScore(){ const s = scoreById(ui.scoreId); return s && !s.example ? s : null; }
-const scoreLabel = w => noteTXT(toConcert(w));
+const openKey = () => fifthsOf(scoreById(ui.scoreId));
+const scoreLabel = w => isDuk() ? spellName(w, openKey()) + spellOct(w, openKey()) : noteTXT(toConcert(w));
+const scoreHTML = w => isDuk() ? `${spellName(w, openKey())}<sub>${spellOct(w, openKey())}</sub>` : noteHTML(toConcert(w));
 // Ramène une mélodie dans la tessiture en la décalant d’octaves entières si besoin.
 function fitRange(ws){
   if (!ws.length) return {ws, by:0};
@@ -2452,23 +2496,27 @@ function parseMusicXML(text){
       i++;
     }
     const notes = [];
-    let div = 1;
+    let div = 1, sig = null, key = null, lead = 0;
     seq.forEach((meas1, mi) => {
-      let first = true;
+      let first = true, br = 0; // br : silence entre la barre et la première note de la mesure
       for (const el of Array.from(meas1.children)) {
-        if (el.tagName === 'attributes') { const dv = +tx(el, 'divisions'); if (dv > 0) div = dv; continue; }
+        if (el.tagName === 'attributes') { const dv = +tx(el, 'divisions'); if (dv > 0) div = dv;
+          const tm = q(el, 'time'), bt = tm && tx(tm, 'beats').split('+').reduce((a, x) => a + (+x || 0), 0), ut = tm && +tx(tm, 'beat-type');
+          if (!sig && bt && ut && sigOf({sig:[bt, ut]})) sig = [bt, ut];
+          if (key == null && q(el, 'key') && tx(el, 'fifths') !== '') key = clamp(Math.round(+tx(el, 'fifths')) || 0, -7, 7);
+          continue; }
         if (el.tagName !== 'note' || q(el, 'chord') || q(el, 'grace')) continue;
         const voice = tx(el, 'voice'); if (voice && voice !== '1') continue;
-        if (q(el, 'rest')) { const rb = (+tx(el, 'duration') || 0) / div; if (rb > 0 && notes.length) notes[notes.length - 1].r = (notes[notes.length - 1].r || 0) + rb; continue; }
+        if (q(el, 'rest')) { const rb = (+tx(el, 'duration') || 0) / div; if (first) br += rb; if (rb > 0) { if (notes.length) notes[notes.length - 1].r = (notes[notes.length - 1].r || 0) + rb; else lead += rb; } continue; }
         const p = q(el, 'pitch'); if (!p) continue;
         const m = (+tx(p, 'octave') + 1) * 12 + (STEP[tx(p, 'step').toUpperCase()] || 0) + Math.round(+tx(p, 'alter') || 0);
         const beats = (+tx(el, 'duration') || 0) / div;
         const tieStop = Array.from(el.getElementsByTagName('tie')).some(t => t.getAttribute('type') === 'stop');
-        if (tieStop && notes.length && notes[notes.length - 1].m === m) { notes[notes.length - 1].d += beats; continue; }
-        notes.push({m, d:beats, bar:first && mi > 0}); first = false;
+        if (tieStop && notes.length && notes[notes.length - 1].m === m) { notes[notes.length - 1].d += beats; if (first) br += beats; continue; }
+        const nn = {m, d:beats, bar:first && mi > 0}; if (first && mi > 0 && br > 0) nn.br = br; notes.push(nn); first = false;
       }
     });
-    if (notes.length) parts.push({name:names[part.getAttribute('id')] || '', notes});
+    if (notes.length) parts.push({name:names[part.getAttribute('id')] || '', notes, sig, key, lead});
   }
   return {title, parts, notes:parts.length ? parts[0].notes : []};
 }
@@ -2480,7 +2528,10 @@ function addScoresFromParts(title, parts, suffix){
     const raw = pt.notes.map(n => P.scoreSrc === 'piano' ? n.m + shift() : n.m), fit = fitRange(raw);
     if (fit.by) moved = true;
     const name = ((title || 'Partition') + (parts.length > 1 && pt.name ? ` · ${pt.name}` : parts.length > 1 ? ` · voix ${made.length + 1}` : '') + (suffix || '')).slice(0, 60);
-    const sc = {id:newId(), name, notes:fit.ws.map((w, i) => { const n = {w, d:pt.notes[i].d > 0 ? Math.round(pt.notes[i].d * 1000) / 1000 : null}; if (pt.notes[i].bar) n.bar = true; if (pt.notes[i].r > 0) n.r = Math.round(pt.notes[i].r * 1000) / 1000; return n; }), u:Date.now()};
+    const sc = {id:newId(), name, notes:fit.ws.map((w, i) => { const n = {w, d:pt.notes[i].d > 0 ? Math.round(pt.notes[i].d * 1000) / 1000 : null}; if (pt.notes[i].bar) n.bar = true; if (pt.notes[i].r > 0) n.r = Math.round(pt.notes[i].r * 1000) / 1000; if (pt.notes[i].br > 0) n.br = Math.round(pt.notes[i].br * 1000) / 1000; return n; }), u:Date.now()};
+    if (pt.sig) sc.sig = pt.sig;
+    if (pt.key != null) { let k = pt.key; if (P.scoreSrc === 'piano') { k = ((k + 7 * shift()) % 12 + 12) % 12; if (k > 6) k -= 12; } sc.key = k; }
+    if (pt.lead > 0) sc.lead = Math.round(pt.lead * 1000) / 1000;
     SCORES.push(sc); made.push(sc);
   }
   Store.save('songs');
@@ -2522,35 +2573,180 @@ async function importScoreFile(file){
     toast(`${made.length > 1 ? `${made.length} voix importées, une partition chacune` : `${made[0].notes.length} notes importées`}${moved ? ' · octave ajustée pour ton duduk' : ''}`);
   } catch (e) { toast('Ce fichier n’a pas pu être lu. Il faut un fichier MusicXML (.musicxml, .xml ou .mxl).'); }
 }
-// Portée en clé de sol, notes écrites du duduk. Couleur selon le résultat du suivi.
-const STAFF_DX = 34, STAFF_X0 = 52;
-function staffXs(sc){ const xs = []; let x = STAFF_X0; for (const n of sc.notes) { xs.push(x); x += STAFF_DX * (n.r ? 2 : 1); } xs.push(x); return xs; }
+const STAFF_DX = 34;
+const EPS = 1e-3;
+// Chiffrage (s.sig = [temps, unité]), armure (s.key, nombre de quintes), silence de départ (s.lead, en noires).
+const sigOf = s => s && Array.isArray(s.sig) && s.sig.length === 2 && s.sig[0] >= 1 && s.sig[0] <= 32 && Number.isInteger(s.sig[0]) && [1, 2, 4, 8, 16].includes(s.sig[1]) ? s.sig : null;
+const fifthsOf = s => s && Number.isInteger(s.key) ? clamp(s.key, -7, 7) : 0;
+const leadOf = s => s && typeof s.lead === 'number' && s.lead > 0 && s.lead < 256 ? s.lead : 0;
+// Groupements possibles d'une mesure, en unités du chiffrage. Les mesures en croches battent par groupes de 2 et 3.
+function groupsFor(sig){
+  const [b, u] = sig;
+  if (u < 8) return [Array(b).fill(1)];
+  const known = METERS.find(m => m.sig === `${b}/8`);
+  if (known) return known.groups;
+  if (b % 3 === 0) return [Array(b / 3).fill(3)];
+  if (b === 10) return [[3, 2, 2, 3], [2, 3, 2, 3]];
+  if (b < 4) return [[b]];
+  return [b % 2 ? Array((b - 3) / 2).fill(2).concat(3) : Array(b / 2).fill(2)];
+}
+// Positions des notes, des barres de mesure et des pulsations, en noires depuis le début du morceau.
+function metrics(s){
+  const on = [], du = [], rs = [];
+  let pos = leadOf(s);
+  for (const n of s.notes) { const d = n.d != null ? n.d : 1; on.push(pos); du.push(d); rs.push(n.r || 0); pos += d + (n.r || 0); }
+  const end = pos, bars = [0];
+  s.notes.forEach((n, i) => { if (n.bar && i) { const b = on[i] - (n.br || 0); if (b > bars[bars.length - 1] + EPS) bars.push(b); } });
+  let sig = sigOf(s);
+  if (!sig && bars.length > 1) {
+    // Partition sans chiffrage (anciens imports) : on déduit la mesure de l'écart le plus fréquent entre deux barres.
+    const cnt = {}; for (let k = 1; k < bars.length; k++) { const l = Math.round((bars[k] - bars[k - 1]) * 2); if (l >= 2 && l <= 24) cnt[l] = (cnt[l] || 0) + 1; }
+    let best = 0, L = 8; for (const l in cnt) if (cnt[l] > best) { best = cnt[l]; L = +l; }
+    sig = L % 2 ? [L, 8] : [L / 2, 4];
+  }
+  const M = sig ? sig[0] * 4 / sig[1] : 0;
+  if (M) for (let k = 0; k < bars.length; k++) { // mesures entières de silence : leurs barres manquent dans les notes
+    const nx = k + 1 < bars.length ? bars[k + 1] : end, gap = nx - bars[k];
+    if (gap > M + EPS && (k + 1 < bars.length ? Math.abs(gap / M - Math.round(gap / M)) < EPS : s.notes.some(n => n.bar))) bars.splice(k + 1, 0, bars[k] + M);
+  }
+  let groups = sig ? groupsFor(sig) : [[1]], gi = 0;
+  const u = sig ? 4 / sig[1] : 1;
+  if (groups.length > 1) {
+    if (Number.isInteger(s.grp) && groups[s.grp]) gi = s.grp;
+    else { // le groupement dont les appuis tombent le plus souvent sur une attaque
+      let best = -1;
+      groups.forEach((g, k) => { let hit = 0; for (const b of bars) { let p = b; for (const x of g) { if (on.some(o => Math.abs(o - p) < EPS)) hit++; p += x * u; } } hit /= g.length; if (hit > best + EPS) { best = hit; gi = k; } });
+    }
+  }
+  const steps = groups[gi].map(x => x * u);
+  return {on, du, rs, end, bars, sig, M, groups, gi, steps};
+}
+// Pulsations entre deux positions, prolongées avant le début du morceau pour le décompte.
+function pulses(mt, from, to){
+  const out = [], {bars, M, steps, end} = mt, add = (t, acc) => { if (t >= from - EPS && t < to - EPS) out.push({t, acc}); };
+  const fill = (b, len, late) => {
+    if (M && Math.abs(len - M) < EPS || M && len < M && !late) { let p = b; steps.forEach((x, k) => { if (p < b + len - EPS) add(p, k ? 0 : 1); p += x; }); }
+    else if (M && len < M) { let p = b + len - M; steps.forEach((x, k) => { if (p > b - EPS) add(p, k ? 0 : 1); p += x; }); } // levée
+    else { const q = Math.abs(len - Math.round(len)) < EPS ? 1 : 0.5; for (let p = b, k = 0; p < b + len - EPS; p += q, k++) add(p, k ? 0 : 1); }
+  };
+  const first = bars.length > 1 ? bars[1] : 0, short = M && bars.length > 1 && first < M - EPS, origin = short ? first - M : 0;
+  if (from < 0) {
+    if (M) { for (let b = origin - M * Math.ceil((origin - from) / M + 1); b < origin - EPS; b += M) fill(b, M); if (short) { let p = origin; steps.forEach((x, k) => { if (p < -EPS) add(p, k ? 0 : 1); p += x; }); } }
+    else for (let p = Math.floor(from); p < 0; p++) add(p, p === Math.floor(from) ? 1 : 0);
+  }
+  bars.forEach((b, k) => { const nx = k + 1 < bars.length ? bars[k + 1] : Math.max(end, b); if (nx > b + EPS) fill(b, nx - b, k === 0 && short); });
+  return out;
+}
+// Figure d'une durée : tête, points, nombre de crochets, triolet.
+function figure(d){
+  const B = [[4, 0], [2, 0], [1, 0], [0.5, 1], [0.25, 2], [0.125, 3]];
+  for (const [b, f] of B) for (const [k, dots] of [[1, 0], [1.5, 1], [1.75, 2]]) if (Math.abs(d - b * k) < 0.01) return {b, f, dots, tri:false};
+  for (const [b, f] of B) if (Math.abs(d - b * 2 / 3) < 0.01) return {b, f, dots:0, tri:true};
+  const x = B.find(y => y[0] <= d) || B[5];
+  return {b:x[0], f:x[1], dots:0, tri:false};
+}
+const restParts = r => { const out = []; for (const b of [4, 2, 1, 0.5, 0.25]) while (r > b - 0.01 && out.length < 12) { out.push(b); r -= b; } return out; };
+// Place chaque élément de la portée : silences et barres compris.
+const staffHead = sc => 44 + Math.abs(fifthsOf(sc)) * 9 + (sigOf(sc) ? 20 : 0) + 8;
+function staffLayout(sc){
+  const mt = metrics(sc), dx = STAFF_DX, X = [], bars = [], rests = [];
+  let x = staffHead(sc), bi = 1;
+  const upTo = p => { while (bi < mt.bars.length && mt.bars[bi] <= p + EPS) { bars.push(x - dx / 2); bi++; } };
+  const rest = (a, b) => {
+    while (b - a > 0.01) {
+      upTo(a);
+      const nx = bi < mt.bars.length ? Math.min(b, mt.bars[bi]) : b, whole = mt.M && Math.abs(nx - a - mt.M) < EPS;
+      for (const r of whole ? [4] : restParts(nx - a)) { rests.push({x, r}); x += dx; }
+      a = nx;
+    }
+  };
+  rest(0, leadOf(sc));
+  sc.notes.forEach((n, i) => { upTo(mt.on[i]); X.push(x); x += dx; if (n.r) rest(mt.on[i] + mt.du[i], mt.on[i] + mt.du[i] + n.r); });
+  X.push(x);
+  return {mt, X, bars, rests};
+}
+const staffXs = sc => staffLayout(sc).X;
 const staffX = (sc, i) => staffXs(sc)[clamp(i, 0, sc.notes.length)];
-const SPELL = [[0, ''], [0, '♯'], [1, ''], [2, '♭'], [2, ''], [3, ''], [3, '♯'], [4, ''], [4, '♯'], [5, ''], [6, '♭'], [6, '']];
+const SPELL = [[0, 0], [0, 1], [1, 0], [2, -1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [6, -1], [6, 0]];
+const SHARPS = [3, 0, 4, 1, 5, 2, 6], NAT = [0, 2, 4, 5, 7, 9, 11];
+const keyAlter = (L, k) => k > 0 ? (SHARPS.indexOf(L) < k ? 1 : 0) : k < 0 ? (SHARPS.slice().reverse().indexOf(L) < -k ? -1 : 0) : 0;
+// Orthographe d'une note selon l'armure : [degré 0-6, altération, position diatonique].
+function spell(w, k){
+  let r = null;
+  if (k) for (let L = 0; L < 7; L++) { const a = keyAlter(L, k); if (pcOf(NAT[L] + a) === pcOf(w)) { r = [L, a]; if (a) break; } }
+  if (!r) r = SPELL[pcOf(w)];
+  return [r[0], r[1], Math.floor((w - r[1]) / 12 - 1) * 7 + r[0]];
+}
+const ACC = {'-1':'♭', 0:'♮', 1:'♯'};
+const spellName = (w, k) => { const [L, a] = spell(w, k); return PC[P.notation][NAT[L]] + (a ? ACC[a] : ''); };
+const spellOct = (w, k) => Math.floor(spell(w, k)[2] / 7) - (P.notation === 'fr' ? 1 : 0);
+function restSVG(x, r, yB){
+  const y = yB - 20;
+  let s = `<g class="rest" aria-label="silence">`;
+  if (r === 4) s += `<rect class="rb" x="${x - 6}" y="${yB - 30}" width="12" height="5"/>`;
+  else if (r === 2) s += `<rect class="rb" x="${x - 6}" y="${yB - 25}" width="12" height="5"/>`;
+  else if (r === 1) s += `<path class="rs" d="M${x - 2} ${yB - 33} l4.5 5.5 l-4 5 l4.5 5.5 c-3 -1.5 -6 0 -2.5 4"/>`;
+  else { s += `<circle class="rb" cx="${x - 3}" cy="${y - 3}" r="2.2"/><path class="rs" d="M${x - 3} ${y - 2} q4 2 7 -2 l-4 ${r === .5 ? 14 : 19}"/>`; if (r < .5) s += `<circle class="rb" cx="${x - 5}" cy="${y + 5}" r="2.2"/><path class="rs" d="M${x - 5} ${y + 6} q4 2 7 -2"/>`; }
+  const nm = r === 1 ? 'soupir' : r === .5 ? '½ soupir' : '';
+  return s + (nm ? `<text class="lab" x="${x}" y="124" text-anchor="middle" style="font-size:9px">${nm}</text>` : '') + '</g>';
+}
+// Portée en clé de sol, notes écrites du duduk : armure, chiffrage, points, crochets et ligatures. Couleur selon le résultat du suivi.
 function staffSVG(sc, res, cur, marks){
-  const notes = sc.notes, dx = STAFF_DX, X = staffXs(sc), W = X[notes.length] + (notes.length ? 0 : dx) + 16, yB = 78, hs = 5;
-  const yOf = dn => yB - (dn - 30) * hs;
-  let s = `<svg class="staff" viewBox="0 0 ${W} 128" width="${W}" role="img" aria-label="Portée de la partition">`;
+  const notes = sc.notes, dx = STAFF_DX, {mt, X, bars, rests} = staffLayout(sc), n = notes.length, W = X[n] + (n ? 0 : dx) + 4, yB = 78, hs = 5;
+  const yOf = dn => yB - (dn - 30) * hs, k = fifthsOf(sc), sig = sigOf(sc);
+  let s = `<svg class="staff" viewBox="0 0 ${W} 128" width="${W}" role="img" aria-label="Portée de la partition${sig ? `, mesure à ${sig[0]}/${sig[1]}` : ''}">`;
   for (let i = 0; i < 5; i++) s += `<line class="sl" x1="4" x2="${W - 4}" y1="${yB - i * 10}" y2="${yB - i * 10}"/>`;
   s += `<text class="clef" x="6" y="${yB + 9}">𝄞</text>`;
-  notes.forEach((n, i) => {
-    const [L, acc] = SPELL[pcOf(n.w)], dn = Math.floor(n.w / 12 - 1) * 7 + L, x = X[i], y = yOf(dn);
+  const kp = k > 0 ? [38, 35, 39, 36, 33, 37, 34] : [34, 37, 33, 36, 32, 35, 31];
+  for (let i = 0; i < Math.abs(k); i++) s += `<text class="ksig" x="${40 + i * 9}" y="${yOf(kp[i]) + 5}">${k > 0 ? '♯' : '♭'}</text>`;
+  if (sig) { const x = 40 + Math.abs(k) * 9 + 9; s += `<text class="tsig" x="${x}" y="${yB - 22}" text-anchor="middle">${sig[0]}</text><text class="tsig" x="${x}" y="${yB - 2}" text-anchor="middle">${sig[1]}</text>`; }
+  for (const x of bars) s += `<line class="sl" x1="${x}" x2="${x}" y1="${yB - 40}" y2="${yB}"/>`;
+  if (n) s += `<line class="sl" x1="${W - 9}" x2="${W - 9}" y1="${yB - 40}" y2="${yB}"/><line class="sl" style="stroke-width:3.5;stroke:var(--ink)" x1="${W - 5}" x2="${W - 5}" y1="${yB - 40}" y2="${yB}"/>`;
+  for (const r of rests) s += restSVG(r.x, r.r, yB);
+  const fig = notes.map(q => q.d == null ? {b:1, f:0, dots:0, tri:false} : figure(q.d)), sp = notes.map(q => spell(q.w, k)), pl = pulses(mt, 0, mt.end + EPS).map(q => q.t);
+  let pj = 0; const pulse = mt.on.map(o => { while (pj + 1 < pl.length && pl[pj + 1] <= o + EPS) pj++; return pj; });
+  // Ligatures : croches et plus brèves d'une même pulsation, sans silence entre elles.
+  const up = sp.map(q => q[2] < 34), tip = sp.map((q, i) => yOf(q[2]) + (up[i] ? -30 : 30)), beamed = [];
+  let beams = '';
+  for (let i = 0; i < n;) {
+    let j = i; while (fig[i].f && j + 1 < n && fig[j + 1].f && pulse[j + 1] === pulse[i] && !notes[j].r) j++;
+    if (j > i) {
+      const idx = Array.from({length:j - i + 1}, (_, q) => i + q), u = idx.reduce((a, q) => a + sp[q][2], 0) / idx.length < 34, sg = u ? -1 : 1, sx = q => X[q] + (u ? 5.2 : -5.2);
+      const sl = clamp((yOf(sp[j][2]) - yOf(sp[i][2])) / (X[j] - X[i]), -0.2, 0.2);
+      const c = u ? Math.min(...idx.map(q => yOf(sp[q][2]) - 27 - sl * (sx(q) - sx(i)))) : Math.max(...idx.map(q => yOf(sp[q][2]) + 27 - sl * (sx(q) - sx(i))));
+      const at = xx => c + sl * (xx - sx(i)), bar = (x1, x2, lv) => { const o = -sg * lv * 6; return `<path class="beam" d="M${x1} ${at(x1) + o}L${x2} ${at(x2) + o}V${at(x2) + o - sg * 4}L${x1} ${at(x1) + o - sg * 4}Z"/>`; };
+      for (const q of idx) { up[q] = u; tip[q] = at(sx(q)); beamed[q] = true; }
+      beams += bar(sx(i) - .6, sx(j) + .6, 0);
+      for (let lv = 1; lv < 3; lv++) for (let q = i; q <= j; q++) if (fig[q].f > lv) {
+        let e = q; while (e < j && fig[e + 1].f > lv) e++;
+        beams += e > q ? bar(sx(q), sx(e), lv) : q > i ? bar(sx(q) - 8, sx(q), lv) : bar(sx(q), sx(q) + 8, lv);
+        q = e;
+      }
+      if (idx.every(q => fig[q].tri)) beams += `<text class="lab" x="${(sx(i) + sx(j)) / 2}" y="${at((sx(i) + sx(j)) / 2) + (u ? -4 : 12)}" text-anchor="middle">3</text>`;
+    }
+    i = j + 1;
+  }
+  let alt = {}, bk = 1;
+  notes.forEach((q, i) => {
+    while (bk < mt.bars.length && mt.bars[bk] <= mt.on[i] + EPS) { alt = {}; bk++; }
+    const [L, a, dn] = sp[i], x = X[i], y = yOf(dn), F = fig[i], u = up[i];
     const r = res && res[i], cls = r ? (r.skip ? 'skip' : centCls(r.dev) || 'ok') : '';
-    if (n.bar) s += `<line class="sl" x1="${x - dx / 2}" x2="${x - dx / 2}" y1="${yB - 40}" y2="${yB}"/>`;
     let g = `<g class="nt ${cls}${i === cur ? ' cur' : ''}" data-si="${i}"><rect x="${x - 15}" y="0" width="30" height="128" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="10"/>`;
     for (let l = 28; l >= dn; l -= 2) g += `<line class="sl" x1="${x - 9}" x2="${x + 9}" y1="${yOf(l)}" y2="${yOf(l)}"/>`;
     for (let l = 40; l <= dn; l += 2) g += `<line class="sl" x1="${x - 9}" x2="${x + 9}" y1="${yOf(l)}" y2="${yOf(l)}"/>`;
-    if (acc) g += `<text class="acc" x="${x - 17}" y="${y + 4.5}">${acc}</text>`;
-    const hollow = n.d != null && n.d >= 2;
-    g += `<ellipse class="nh${hollow ? ' hollow' : ''}" cx="${x}" cy="${y}" rx="5.6" ry="4.1" transform="rotate(-20 ${x} ${y})"/>`;
-    if (!(n.d != null && n.d >= 4)) g += dn < 34 ? `<line class="st" x1="${x + 5.2}" x2="${x + 5.2}" y1="${y - 1}" y2="${y - 30}"/>` : `<line class="st" x1="${x - 5.2}" x2="${x - 5.2}" y1="${y + 1}" y2="${y + 30}"/>`;
+    if ((dn in alt ? alt[dn] : keyAlter(L, k)) !== a) { g += `<text class="acc" x="${x - 17}" y="${y + 5}">${ACC[a]}</text>`; alt[dn] = a; }
+    g += `<ellipse class="nh${F.b >= 2 ? ' hollow' : ''}" cx="${x}" cy="${y}" rx="5.6" ry="4.1" transform="rotate(-20 ${x} ${y})"/>`;
+    const xs = x + (u ? 5.2 : -5.2);
+    if (F.b < 4) g += `<line class="st" x1="${xs}" x2="${xs}" y1="${y + (u ? -1 : 1)}" y2="${tip[i]}"/>`;
+    if (F.f && !beamed[i]) for (let v = 0; v < F.f; v++) { const o = tip[i] + (u ? v * 6 : -v * 6), z = u ? 1 : -1; g += `<path class="flag" d="M${xs} ${o}c1 ${6 * z} 8 ${7 * z} 5 ${15 * z}"/>`; }
+    for (let v = 0; v < F.dots; v++) g += `<circle class="dot" cx="${x + 10.5 + v * 4}" cy="${dn % 2 ? y : y - 4}" r="1.9"/>`;
     if (marks && marks[i]) g += `<text class="rmk" x="${x}" y="113" text-anchor="middle">${marks[i]}</text>`;
-    g += `<text class="lab" x="${x}" y="124" text-anchor="middle">${esc(noteName(toConcert(n.w)))}</text></g>`;
-    s += g;
-    if (n.r) s += `<g class="rest" aria-label="silence"><path class="st" fill="none" stroke-linejoin="round" style="stroke-width:2.2" d="M${x + dx - 2} ${yB - 33} l4.5 5.5 l-4 5 l4.5 5.5 c-3 -1.5 -6 0 -2.5 4"/><text class="lab" x="${x + dx}" y="124" text-anchor="middle">${n.r === 1 ? 'soupir' : n.r === .5 ? '½ soupir' : esc(durName(n.r))}</text></g>`;
+    s += g + `<text class="lab" x="${x}" y="124" text-anchor="middle">${esc(isDuk() ? spellName(q.w, k) : noteName(toConcert(q.w)))}</text></g>`;
   });
-  return s + '</svg>';
+  return s + beams + '</svg>';
 }
+// Doigté de la note en cours, à côté de son nom.
+function scoreFing(w){ const f = fingBy(w - 60); return f ? miniSVG(f, false) : ''; }
 function mSegHTML(){
   return `<div class="seg" role="radiogroup" aria-label="Type de morceau" style="margin-bottom:14px"><button role="radio" data-mtab="dam" aria-checked="${ui.mtab !== 'scores'}">Notes du dam</button><button role="radio" data-mtab="scores" aria-checked="${ui.mtab === 'scores'}">Partitions</button></div>`;
 }
@@ -2562,9 +2758,10 @@ function scoresListHTML(){
       <label class="row add" for="mxlFile">${ICON.plus}<span>Importer un fichier MusicXML</span></label>
       ${Scan.busy ? `<div class="row add busy">${esc(fr('Lecture de la partition… jusqu’à une minute'))}</div>` : `<label class="row add" for="photoFile" data-scanrow${Scan.ok ? '' : ' hidden'}>${ICON.plus}<span>Scanner une photo de partition</span></label>`}
       ${list.map(s => `<button class="row" data-sopen="${esc(s.id)}"><span class="grow"><span class="rname">${esc(s.name || 'Sans titre')}</span><span class="rsub">${s.notes.length} note${s.notes.length > 1 ? 's' : ''} · ${esc(s.notes.slice(0, 8).map(n => noteName(toConcert(n.w))).join(' '))}${s.notes.length > 8 ? '…' : ''}</span></span>${s.example ? '<span class="tag">Exemple</span>' : ''}${ICON.chevRow}</button>`).join('')}
+      ${missingPresets().length ? `<button class="row add" data-sact="restoreAll"><span>Restaurer les partitions d’origine (${missingPresets().length})</span></button>` : ''}
     </div></div>
     <div class="section"><div class="list"><div class="row"><span class="grow">Fichiers importés écrits pour</span><div class="seg fit" role="radiogroup" aria-label="Écriture des fichiers importés"><button role="radio" data-ssrc="duduk" aria-checked="${P.scoreSrc === 'duduk'}">Duduk</button><button role="radio" data-ssrc="piano" aria-checked="${P.scoreSrc === 'piano'}">Son réel</button></div></div></div>
-    <p class="section-f">${fr('Duduk : la partition est écrite comme pour le duduk, Do = six doigts + pouce. Son réel : écrite pour la voix, le piano ou le violon, l’app transpose pour ton duduk. Une partition papier ? Scanne-la ici quand l’app tourne dans claude.ai, ou envoie la photo à Claude dans le projet. Les apps de scan de partitions exportent aussi en MusicXML.')}</p></div>`;
+    <p class="section-f">${fr('Duduk : la partition est écrite comme pour le duduk, Do = six doigts + pouce. Son réel : écrite pour la voix, le piano ou le violon, l’app transpose pour ton duduk. Une partition papier ? Passe par une app de scan de partitions, ou recopie-la dans MuseScore, puis exporte en MusicXML.')}</p></div>`;
 }
 // Scan d’une photo : seulement dans claude.ai (capacité « sample » avec images), Claude lit la partition.
 const Scan = {
@@ -2630,7 +2827,7 @@ function startScoreEdit(){
   let s = scoreById(ui.scoreId); if (!s) return;
   Follow.stop(); Rhy.stop(true);
   if (s.example) { s = {id:newId(), name:'Ma première partition', notes:s.notes.map(n => ({w:n.w, d:n.d})), u:Date.now()}; SCORES.push(s); Store.save('songs'); ui.scoreId = s.id; }
-  ui.scoreEdit = true; renderNav(); renderSongs();
+  ui.scoreEdit = true; ui.sel = null; renderNav(); renderSongs();
 }
 function finishScoreEdit(){
   const s = currentScore();
@@ -2639,20 +2836,44 @@ function finishScoreEdit(){
     if (!nm && !s.notes.length) { SCORES = SCORES.filter(x => x.id !== s.id); SONG_DEL[s.id] = Date.now(); ui.scoreId = null; }
     else if (s.name !== (nm || 'Sans titre')) { s.name = nm || 'Sans titre'; touch(s); }
     Store.save('songs');
-    if (ui.scoreId) { Follow.score = null; Follow.arm(s); }
+    if (ui.scoreId) { Follow.score = null; Follow.arm(s); Rhy.score = null; Rhy.arm(s); }
   }
   ui.scoreEdit = false;
 }
+// Édition : on touche une note pour la choisir, puis on la change. Chaque changement peut s'annuler.
+const Undo = {
+  id:null, list:[],
+  open(s){ if (this.id !== s.id) { this.id = s.id; this.list = []; } },
+  push(s){ this.open(s); this.list.push(JSON.stringify({notes:s.notes, lead:s.lead})); if (this.list.length > 60) this.list.shift(); },
+  pop(s){ this.open(s); const x = this.list.pop(); if (!x) return false; const o = JSON.parse(x); s.notes = o.notes; if (o.lead) s.lead = o.lead; else delete s.lead; return true; }
+};
+const ED_DUR = [[0.25, 'Double'], [0.5, 'Croche'], [0.75, 'Croche ·'], [1, 'Noire'], [1.5, 'Noire ·'], [2, 'Blanche'], [3, 'Blanche ·'], [4, 'Ronde']];
+function removeNote(s, i){
+  const n = s.notes[i], nx = s.notes[i + 1], gone = n.r || 0;
+  if (nx && n.bar) { nx.bar = true; const br = (n.br || 0) + gone; if (br && !nx.br) nx.br = br; }
+  if (gone) { if (i) s.notes[i - 1].r = (s.notes[i - 1].r || 0) + gone; else s.lead = leadOf(s) + gone; }
+  s.notes.splice(i, 1);
+}
+function editScore(fn){ const s = currentScore(); if (!s) return; Undo.push(s); fn(s); touch(s); Store.save('songs'); redrawEdit(); }
+function redrawEdit(){ const w = $('#staffWrap'), x = w ? w.scrollLeft : 0; renderScore(); const v = $('#staffWrap'); if (v) v.scrollLeft = x; }
 function scoreEditHTML(s){
+  Undo.open(s);
+  const i = ui.sel != null && s.notes[ui.sel] ? ui.sel : null, n = i == null ? null : s.notes[i];
   return `<div class="section"><div class="section-h">Nom</div><div class="list"><label class="row"><input class="name-input" id="scoreName" type="text" maxlength="60" placeholder="Nom de la partition" value="${esc(s.name)}" autocomplete="off"></label></div></div>
-    ${s.notes.length ? `<div class="staff-wrap">${staffSVG(s, null, -1)}</div>` : ''}
-    <div class="section"><div class="section-h">Notes, dans l’ordre</div><div class="card"><div class="chips score-chips">${s.notes.map((n, i) => `<button class="chip" data-sdel="${i}" aria-label="Retirer la note ${i + 1}, ${esc(scoreLabel(n.w))}">${noteHTML(toConcert(n.w))}<span aria-hidden="true">×</span></button>`).join('') || `<span class="val">${fr('Pas encore de notes.')}</span>`}</div></div>
-      <div class="list" style="margin-top:10px"><button class="row add" data-sact="pick">${ICON.plus}<span>Ajouter des notes</span></button></div>
-      <p class="section-f">${fr('Touche une note pour la retirer.')}</p></div>
+    ${s.notes.length ? `<div class="staff-wrap" id="staffWrap">${staffSVG(s, null, i == null ? -1 : i)}</div>` : ''}
+    ${n ? `<div class="list edit-note" id="editNote">
+      <div class="row"><span class="grow">Note ${i + 1}</span><span class="val">${scoreHTML(n.w)}</span><div class="stepper" role="group" aria-label="Hauteur"><button data-ed="down" aria-label="Descendre d’un demi-ton"${n.w <= SCORE_LO ? ' disabled' : ''}>−</button><i></i><button data-ed="up" aria-label="Monter d’un demi-ton"${n.w >= SCORE_HI ? ' disabled' : ''}>+</button></div></div>
+      <div class="row wrap"><div class="chips" role="group" aria-label="Durée">${ED_DUR.map(([d, l]) => `<button class="chip" data-eddur="${d}" aria-pressed="${n.d === d}">${l}</button>`).join('')}</div></div>
+      <button class="row add" data-ed="ins">${ICON.plus}<span>Insérer une note après</span></button>
+      <button class="row danger" data-ed="del">Supprimer cette note</button></div>` : ''}
+    <div class="section"><div class="section-h">Notes, dans l’ordre</div><div class="card"><div class="chips score-chips">${s.notes.map((x, j) => `<button class="chip" data-ssel="${j}" aria-pressed="${j === i}" aria-label="Note ${j + 1}, ${esc(scoreLabel(x.w))}">${scoreHTML(x.w)}</button>`).join('') || `<span class="val">${fr('Pas encore de notes.')}</span>`}</div></div>
+      <div class="list" style="margin-top:10px"><button class="row add" data-sact="pick">${ICON.plus}<span>Ajouter des notes à la fin</span></button>
+      <button class="row" data-ed="undo"${Undo.list.length ? '' : ' disabled'}><span class="grow">Annuler le dernier changement</span></button></div>
+      <p class="section-f">${fr('Touche une note, ici ou sur la portée, pour changer sa hauteur ou sa durée, en insérer une ou la supprimer.')}</p></div>
     <div class="section"><div class="section-h">Coller des notes</div><div class="card"><textarea class="score-text" id="scoreText" placeholder="${isDuk() ? 'Do Ré Mi Fa Sol Fa Mi Ré Do' : 'La Si Do Ré Mi'}" aria-label="Notes en texte"></textarea></div>
       <div class="fbtns" style="display:flex;gap:10px;margin-top:10px"><button class="btn small" data-sact="text">Remplacer les notes</button><button class="btn small tint" data-sact="textadd">Ajouter à la fin</button></div>
       <p class="section-f">${fr(`Noms ${isDuk() ? 'de duduk (Do = six doigts + pouce)' : 'du piano, en son réel'}, séparés par des espaces : Do Ré Mi♭ Fa# ou C D Eb F#. Un chiffre fixe l’octave (${P.notation === 'fr' ? 'Do3' : 'C4'} = six doigts + pouce${isDuk() ? '' : ' au duduk'}). Sans chiffre, l’app prend la note la plus proche de la précédente.`)}</p></div>
-    <div class="list"><button class="row danger" data-sact="delete">Supprimer la partition</button></div>`;
+    <div class="list">${presetEdited(s) ? '<button class="row" data-sact="restoreOne"><span class="grow">Revenir à la version d’origine</span></button>' : ''}<button class="row danger" data-sact="delete">Supprimer la partition</button></div>`;
 }
 const tempoOn = s => P.scoreMode === 'tempo' && s && s.notes.some(n => n.d != null);
 const beatSec = () => 60 / P.scoreBpm;
@@ -2669,7 +2890,7 @@ function renderScore(){
     <div class="staff-wrap" id="staffWrap">${staffSVG(s, F.res, F.done ? -1 : idx, marks)}</div>
     <div class="player follow">
       <div class="step" id="fwStep">${F.done ? 'Terminé' : `Note ${idx + 1} sur ${n}`}${F.on ? ' · j’écoute' : ''}</div>
-      <div class="big" id="fwNote">${F.done ? '✓' : noteHTML(toConcert(cur.w))}</div>
+      <div class="now">${F.done ? '' : `<span class="nfing" role="img" aria-label="Doigté">${scoreFing(cur.w)}</span>`}<div class="big" id="fwNote">${F.done ? '✓' : scoreHTML(cur.w)}</div></div>
       ${!F.done && tp && cur.d != null ? `<div class="fw-dur" id="fwDur">${esc(durName(cur.d))} · ${fmt1.format(cur.d * beatSec()).replace(',0', '')}${NB}s</div><div class="prog fw-prog"><i id="fwProg"></i></div>` : ''}
       <span class="cbar" aria-hidden="true"${F.done ? ' hidden' : ''}><i class="zone"></i><i class="mid"></i><i class="pt" id="fwPt" hidden></i></span>
       <div class="fw-msg" id="fwMsg" aria-live="polite">${F.done ? '' : F.on ? `Joue ${esc(scoreLabel(cur.w))}` : 'Touche le bouton et joue : l’app attend chaque note.'}</div>
@@ -2706,8 +2927,8 @@ function followSummaryHTML(){
   const shortL = rk.filter(i => marks[i] === 'court'), longL = rk.filter(i => marks[i] === 'long');
   const lst = L => L.slice(0, 4).map(i => `${scoreLabel(s.notes[i].w)} (note ${i + 1})`).join(', ') + (L.length > 4 ? '…' : '');
   return `<div class="section"><div class="section-h">Bilan</div><div class="card">
-    <div class="stat"><div><div class="big">${Math.round(ok / played.length * 100)}<small>%</small></div><span class="val">${fr('notes justes à 10 cents')}</span></div>${R ? `<div class="stat-r"><b>${Math.round(rOk / R.n * 100)}${NB}%</b><span class="val">rythme juste</span></div>` : `<div class="stat-r"><b>${Math.round(avg)}${NB}cents</b><span class="val">écart moyen</span></div>`}</div>
-    <ul class="sum-list"><li>${ok} juste${ok > 1 ? 's' : ''}, ${mid} à peu près, ${bad} fausse${bad > 1 ? 's' : ''}${skipped ? `, ${skipped} passée${skipped > 1 ? 's' : ''}` : ''} · écart moyen ${Math.round(avg)}${NB}cents</li>
+    <div class="stat"><div><div class="big">${Math.round((ok + mid) / played.length * 100)}<small>%</small></div><span class="val">${fr('justesse, à 25 cents près')}</span></div>${R ? `<div class="stat-r"><b>${Math.round(rOk / R.n * 100)}${NB}%</b><span class="val">rythme juste</span></div>` : `<div class="stat-r"><b>${Math.round(avg)}${NB}cents</b><span class="val">écart moyen</span></div>`}</div>
+    <ul class="sum-list"><li>${ok} note${ok > 1 ? 's' : ''} juste${ok > 1 ? 's' : ''} à 10${NB}cents, ${mid} à peu près (25${NB}cents), ${bad} fausse${bad > 1 ? 's' : ''}${skipped ? `, ${skipped} passée${skipped > 1 ? 's' : ''}` : ''} · écart moyen ${Math.round(avg)}${NB}cents</li>
       <li>${errs ? `${errs} fausse${errs > 1 ? 's' : ''} note${errs > 1 ? 's' : ''} avant de trouver la bonne` : 'Aucune fausse note en chemin'}</li>
       ${Math.abs(mean) > 8 ? `<li>${esc(fr(`Tu joues ${mean > 0 ? 'haut' : 'bas'} dans l’ensemble (${ctTxt(mean)} cents) : vérifie la bride et ${mean > 0 ? 'pince moins' : 'soutiens le souffle'}.`))}</li>` : ''}
       ${worst.length ? `<li>${esc(fr(`Justesse à reprendre : ${worst.map(x => `${scoreLabel(s.notes[x.i].w)} (note ${x.i + 1}, ${Math.abs(x.r.dev) > 10 ? `${ctTxt(x.r.dev)} cents` : 'fausse note avant'})`).join(', ')}`))}</li>` : ''}
@@ -2880,27 +3101,30 @@ const Rhy = {
   bpm(){ return Math.max(20, Math.round(P.scoreBpm * P.rhySpeed)); },
   // Décalage entre le son réellement joué et sa lecture au micro : mesuré par le calibrage, sinon estimé.
   lat(){ if (P.micLat >= 0) return P.micLat / 1000; const c = AE.ctx; return (c ? (c.outputLatency || 0) + (c.baseLatency || 0) : 0.02) + 0.05; },
-  layout(s){ let pos = 0; const on = [], du = [], rs = []; for (const n of s.notes) { const d = n.d != null ? n.d : 1; on.push(pos); du.push(d); rs.push(n.r || 0); pos += d + (n.r || 0); } return {on, du, rs}; },
-  bars(s, lay){
-    const starts = [0]; s.notes.forEach((n, i) => { if (n.bar && i) starts.push(lay.on[i]); });
-    const cnt = {}; for (let k = 1; k < starts.length; k++) { const l = Math.round(starts[k] - starts[k - 1]); if (l >= 2 && l <= 7) cnt[l] = (cnt[l] || 0) + 1; }
-    let beats = 4, best = 0; for (const l in cnt) if (cnt[l] > best) { best = cnt[l]; beats = +l; }
-    return {beats, starts};
+  // Décompte : une mesure (deux si elle n'a qu'un ou deux appuis, une demie au-delà de six), plus ce qui précède le départ dans sa mesure.
+  countIn(mt, p0){
+    const n = mt.M ? mt.steps.length : 4, base = n < 3 ? n * 2 : n > 6 ? Math.ceil(n / 2) : n;
+    const all = pulses(mt, p0 - (mt.M || 4) * 4, p0);
+    let in0 = 0; if (n <= 6 && mt.M) { const bar = pulses(mt, p0 - mt.M, p0 + .01).filter(x => x.acc).pop(); if (bar && bar.t < p0 - EPS) in0 = all.filter(x => x.t >= bar.t - EPS).length; }
+    return all.slice(-(base + in0));
   },
-  noteOn(i, p){ return this.T0 + (p * this.Lb + this.lay.on[i] - this.lay.on[this.a]) * this.beat; },
+  noteOn(i, p){ return this.T0 + (p * this.Lb + this.lay.on[i] - this.p0) * this.beat; },
   async start(){
     const s = this.score; if (!s || !s.notes.length) return;
     if (Follow.on) Follow.stop(true);
     if (Drill.on) Drill.stop();
+    if (Metro.on) Metro.stop();
     if (this.cal) return;
     if (Tuner.on && Tuner.owner !== 'score') Tuner.stop();
     const ok = await Tuner.start('score');
     if (!ok) { renderScore(); return; }
-    const n = s.notes.length, lay = this.lay = this.layout(s), bb = this.bb = this.bars(s, lay);
+    const n = s.notes.length, lay = this.lay = metrics(s);
     this.a = this.loop ? this.loop.a : clamp(this.from, 0, n - 1); this.b = this.loop ? this.loop.b : n - 1;
-    this.Lb = lay.on[this.b] + lay.du[this.b] + lay.rs[this.b] - lay.on[this.a];
-    this.beat = 60 / this.bpm(); this.cin = bb.beats;
-    const ctx = AE.ctx; this.tc = ctx.currentTime + 0.3; this.T0 = this.tc + this.cin * this.beat;
+    this.p0 = this.a === 0 && !this.loop ? 0 : lay.on[this.a];
+    this.Lb = lay.on[this.b] + lay.du[this.b] + lay.rs[this.b] - this.p0;
+    this.beat = 60 / this.bpm(); this.cnt = this.countIn(lay, this.p0); this.cin = this.cnt.length;
+    this.clk = pulses(lay, this.p0, this.p0 + this.Lb);
+    const ctx = AE.ctx; this.tc = ctx.currentTime + 0.3; this.T0 = this.tc + (this.p0 - (this.cin ? this.cnt[0].t : this.p0)) * this.beat;
     this.clear(); this.k = 0; this.jp = 0; this.ji = this.a; this.env = []; this.dip = false;
     this.on = true; this.t0w = Date.now(); this.ci = -1;
     clearInterval(this.timer); this.timer = setInterval(() => this.schedule(), 25); this.schedule();
@@ -2917,11 +3141,11 @@ const Rhy = {
     if (was && !silent && ui.scoreId) renderScore();
   },
   clickAt(k){
-    if (k < this.cin) return {t:this.tc + k * this.beat, acc:k === 0 ? 1 : 0, cnt:this.cin - k};
-    const per = Math.max(1, Math.ceil(this.Lb - 1e-6)), kk = k - this.cin, p = Math.floor(kk / per), j = kk % per;
+    if (k < this.cin) return {t:this.T0 + (this.cnt[k].t - this.p0) * this.beat, acc:this.cnt[k].acc};
+    const per = this.clk.length, kk = k - this.cin; if (!per) return null;
+    const p = Math.floor(kk / per), c = this.clk[kk % per];
     if (!this.loop && p > 0) return null;
-    const pos = this.lay.on[this.a] + j;
-    return {t:this.T0 + (p * this.Lb + j) * this.beat, acc:this.bb.starts.some(x => Math.abs(x - pos) < 1e-3) ? 1 : 0};
+    return {t:this.T0 + (p * this.Lb + c.t - this.p0) * this.beat, acc:c.acc};
   },
   schedule(){
     if (!this.on) return;
@@ -2934,10 +3158,10 @@ const Rhy = {
   },
   // Position dans la partition à l'instant t (horloge audio) : passage, note, fraction de la note.
   where(t){
-    if (t < this.T0) return {count:Math.ceil((this.T0 - t) / this.beat)};
+    if (t < this.T0) return {count:Math.max(1, this.cnt.filter((c, k) => (k + 1 < this.cin ? this.T0 + (this.cnt[k + 1].t - this.p0) * this.beat : this.T0) > t).length)};
     const tot = this.Lb * this.beat, p = Math.floor((t - this.T0) / tot);
     if (!this.loop && p > 0) return {end:true};
-    const pos = this.lay.on[this.a] + (t - this.T0 - p * tot) / this.beat;
+    const pos = this.p0 + (t - this.T0 - p * tot) / this.beat;
     let i = this.a; while (i < this.b && this.lay.on[i + 1] <= pos) i++;
     return {p, i, fr:clamp((pos - this.lay.on[i]) / (this.lay.du[i] + this.lay.rs[i]), 0, 1)};
   },
@@ -2958,7 +3182,8 @@ const Rhy = {
     const big = $('#rhBig'), sub = $('#rhSub'); if (!big) return;
     const s = this.score;
     if (txt != null) { big.textContent = txt; big.className = 'big ' + (cls || ''); if (sub) sub.textContent = 'Prépare-toi…'; return; }
-    const n = s.notes[this.ci]; big.className = 'big'; big.innerHTML = noteHTML(toConcert(n.w));
+    const n = s.notes[this.ci]; big.className = 'big'; big.innerHTML = scoreHTML(n.w);
+    const fg = $('#rhFing'); if (fg) fg.innerHTML = scoreFing(n.w);
     if (sub) sub.textContent = `${durName(this.lay.du[this.ci])} · note ${this.ci + 1} sur ${s.notes.length}`;
   },
   tick(){
@@ -3050,6 +3275,7 @@ const Rhy = {
   async calibrate(){
     if (this.on) this.stop(true);
     if (Follow.on) Follow.stop(true);
+    if (Metro.on) Metro.stop();
     const ok = await Tuner.start('score'); if (!ok) { renderScore(); return; }
     const ctx = AE.ctx, beat = 0.8, n = 8, t0 = ctx.currentTime + 1;
     this.cal = {clicks:[], log:[]};
@@ -3091,9 +3317,9 @@ function rhySummaryHTML(){
   const errs = items.filter(x => x.r.err != null).map(x => x.r.err), drift = errs.length >= 4 ? median(errs) : 0;
   const sec = Math.round(R.elapsed / 1000);
   return `<div class="section" id="rhSum"><div class="section-h">Bilan${R.passes.length > 1 ? ` · ${R.passes.length} passages` : ''}</div><div class="card">
-    <div class="scores3"><div><b>${st.score}<small>%</small></b><span>précision</span></div><div><b>${Math.round(st.Jp / n * 100)}<small>%</small></b><span>justesse</span></div><div><b>${Math.round(st.T / n * 100)}<small>%</small></b><span>timing</span></div><div><b>${Math.round(st.H / n * 100)}<small>%</small></b><span>tenue</span></div></div>
+    <div class="scores3"><div><b>${st.score}<small>%</small></b><span>précision</span></div><div><b>${Math.round(st.Jp / n * 100)}<small>%</small></b><span>justesse à 25 cents</span></div><div><b>${Math.round(st.T / n * 100)}<small>%</small></b><span>timing</span></div><div><b>${Math.round(st.H / n * 100)}<small>%</small></b><span>tenue</span></div></div>
     <ul class="sum-list">
-      <li>${st.J} note${st.J > 1 ? 's' : ''} juste${st.J > 1 ? 's' : ''} à 10${NB}cents, ${st.Jp - st.J} à peu près, ${n - st.Jp - st.M} fausse${n - st.Jp - st.M > 1 ? 's' : ''}${st.M ? `, ${st.M} pas entendue${st.M > 1 ? 's' : ''}` : ''}, sur ${n}.</li>
+      <li>${st.J} note${st.J > 1 ? 's' : ''} juste${st.J > 1 ? 's' : ''} à 10${NB}cents, ${st.Jp - st.J} à peu près (25${NB}cents), ${n - st.Jp - st.M} fausse${n - st.Jp - st.M > 1 ? 's' : ''}${st.M ? `, ${st.M} pas entendue${st.M > 1 ? 's' : ''}` : ''}, sur ${n}.</li>
       ${Math.abs(drift) > 0.05 ? `<li>${esc(fr(`Dans l’ensemble tu attaques ${drift > 0 ? 'en retard' : 'en avance'} (${Math.round(Math.abs(drift) * 1000)}${NB}ms). ${drift > 0 ? 'Anticipe le souffle d’un rien.' : 'Attends le clic.'}`))}</li>` : ''}
       ${late.length ? `<li>${esc(fr(`En retard : ${lst(late)}`))}</li>` : ''}
       ${early.length ? `<li>${esc(fr(`Trop tôt : ${lst(early)}`))}</li>` : ''}
@@ -3107,7 +3333,7 @@ function rhySummaryHTML(){
   </div></div>`;
 }
 function renderRhy(v, s){
-  const R = Rhy, n = s.notes.length, hasD = s.notes.some(x => x.d != null);
+  const R = Rhy, n = s.notes.length, hasD = s.notes.some(x => x.d != null), mt = metrics(s);
   const lat = P.micLat >= 0 ? `${P.micLat}${NB}ms` : 'auto';
   const loopTxt = R.pick === 1 ? 'Touche la 1re note' : R.pick === 2 ? 'Touche la dernière note' : R.loop ? `Notes ${R.loop.a + 1} à ${R.loop.b + 1}` : 'Toute la partition';
   const startTxt = R.loop ? `le passage (notes ${R.loop.a + 1} à ${R.loop.b + 1})` : R.from ? `la note ${R.from + 1}` : 'le début';
@@ -3117,8 +3343,8 @@ function renderRhy(v, s){
     <div class="player follow rhy">
       ${R.cal ? `<div class="step">Calibrage</div><div class="big count">♪</div><div class="fw-msg">${esc(fr('Joue une note brève sur chacun des 8 clics, n’importe laquelle. L’app mesure le décalage de ton micro.'))}</div>`
       : `<div class="step" id="rhStep">${R.on ? (R.loop ? 'En boucle' : 'En rythme') + ` · tempo ${R.bpm()}` : R.done ? 'Terminé' : `Départ : ${esc(startTxt)}`}</div>
-      <div class="big${R.on ? ' count' : ''}" id="rhBig">${R.done ? '✓' : R.on ? '…' : noteHTML(toConcert(s.notes[R.loop ? R.loop.a : R.from].w))}</div>
-      <div class="fw-dur" id="rhSub">${R.on ? 'Prépare-toi…' : R.done ? '' : esc(fr(`Un décompte de ${R.bars(s, R.layout(s)).beats} clics, puis la partition défile.`))}</div>
+      <div class="now">${R.done ? '' : `<span class="nfing" id="rhFing" role="img" aria-label="Doigté">${scoreFing(s.notes[R.loop ? R.loop.a : R.from].w)}</span>`}<div class="big${R.on ? ' count' : ''}" id="rhBig">${R.done ? '✓' : R.on ? '…' : scoreHTML(s.notes[R.loop ? R.loop.a : R.from].w)}</div></div>
+      <div class="fw-dur" id="rhSub">${R.on ? 'Prépare-toi…' : R.done ? '' : esc(fr(`Un décompte de ${R.countIn(mt, R.loop || R.from ? mt.on[R.loop ? R.loop.a : R.from] : 0).length} clics, puis la partition défile.`))}</div>
       <span class="cbar" aria-hidden="true"${R.on ? '' : ' hidden'}><i class="zone"></i><i class="mid"></i><i class="pt" id="rhPt" hidden></i></span>
       <div class="fw-msg ${R.msgCls}" id="rhMsg" aria-live="polite">${R.on ? esc(R.msg) : ''}</div>
       <div class="passes" id="rhPass">${R.on ? R.passHTML() : ''}</div>
@@ -3133,11 +3359,12 @@ function renderRhy(v, s){
     <div class="section"><div class="list">
       <div class="row"><span class="grow">Tempo</span><span class="val">♩${NB}=${NB}${P.scoreBpm}</span><div class="stepper"><button data-sact="bpmDown" aria-label="Ralentir">−</button><i></i><button data-sact="bpmUp" aria-label="Accélérer">+</button></div></div>
       <div class="row"><span class="grow">Vitesse</span><div class="seg fit" role="radiogroup" aria-label="Vitesse">${[0.5, 0.75, 1].map(x => `<button role="radio" data-rspeed="${x}" aria-checked="${P.rhySpeed === x}">${Math.round(x * 100)}${NB}%</button>`).join('')}</div></div>
+      ${mt.groups.length > 1 ? `<label class="row"><span class="grow">Appuis de la mesure</span><select class="menu" data-grp aria-label="Appuis de la mesure"${R.on ? ' disabled' : ''}>${mt.groups.map((g, i) => `<option value="${i}"${i === mt.gi ? ' selected' : ''}>${g.join(' + ')}</option>`).join('')}</select></label>` : ''}
       <div class="row"><span class="grow">Passage</span><span class="val">${esc(loopTxt)}</span>${R.loop || R.pick ? `<button class="text-btn" data-ract="loopClear">Effacer</button>` : `<button class="text-btn" data-ract="loopPick">Choisir</button>`}</div>
       <div class="row"><span class="grow">Clics pendant le morceau</span><button class="switch" role="switch" data-ract="click" aria-checked="${P.rhyClick}" aria-label="Clics pendant le morceau"></button></div>
       <div class="row"><span class="grow">Latence du micro</span><span class="val">${lat}</span><button class="text-btn" data-ract="calib"${R.on ? ' disabled' : ''}>Calibrer</button></div>
     </div>
-    <p class="section-f">${fr(`En rythme : après le décompte, le curseur avance seul ; joue chaque note au moment où il l’atteint et tiens-la jusqu’à la suivante. Chaque note est jugée sur la justesse (couleur), l’attaque (« tôt », « tard », « liée » si une note répétée n’est pas rejouée) et la tenue. Le morceau continue même si tu décroches. ${hasD ? '' : 'Cette partition n’a pas de durées : chaque note compte pour un temps. '}Choisis un passage pour le jouer en boucle, ralentis à 50 ou 75${NB}%, et calibre une fois la latence avec ton micro ou tes écouteurs. Touche une note pour partir de là.`)}</p>
+    <p class="section-f">${fr(`En rythme : après le décompte, le curseur avance seul ; joue chaque note au moment où il l’atteint et tiens-la jusqu’à la suivante. Chaque note est jugée sur la justesse (couleur), l’attaque (« tôt », « tard », « liée » si une note répétée n’est pas rejouée) et la tenue. Le morceau continue même si tu décroches. ${hasD ? '' : 'Cette partition n’a pas de durées : chaque note compte pour un temps. '}Le doigté affiché est celui de la note en cours. Vert : à 10 cents près ; orange : à 25 ; rouge : au-delà. Choisis un passage pour le jouer en boucle, ralentis à 50 ou 75${NB}%, et calibre une fois la latence avec ton micro ou tes écouteurs. Touche une note pour partir de là.`)}</p>
     </div>`;
   const wrap = $('#staffWrap'), i0 = R.loop ? R.loop.a : R.from;
   if (wrap && !R.on) wrap.scrollLeft = Math.max(0, staffX(s, i0) - wrap.clientWidth * 0.35);
@@ -3188,13 +3415,36 @@ function scoreClick(e){
   const src = e.target.closest('[data-ssrc]'); if (src) { P.scoreSrc = src.dataset.ssrc; Store.save('prefs'); renderSongs(); return true; }
   const sm = e.target.closest('[data-smode]'); if (sm && !sm.disabled) { P.scoreMode = sm.dataset.smode; Store.save('prefs'); renderScore(); return true; }
   const si = e.target.closest('[data-si]'); if (si && ui.scoreId && !ui.scoreEdit) { Follow.jump(+si.dataset.si); return true; }
-  const sd = e.target.closest('[data-sdel]');
-  if (sd) { const s = currentScore(); if (s) { s.notes.splice(+sd.dataset.sdel, 1); touch(s); Store.save('songs'); renderScore(); } return true; }
+  if (ui.scoreId && ui.scoreEdit) {
+    const ss = e.target.closest('[data-ssel]') || si;
+    if (ss) { const i = +(ss.dataset.ssel != null ? ss.dataset.ssel : ss.dataset.si); ui.sel = ui.sel === i ? null : i; redrawEdit(); const en = $('#editNote'); if (en && ss.dataset.ssel != null) $('#staffWrap').scrollIntoView({behavior:reduced ? 'auto' : 'smooth', block:'start'}); if (ui.sel != null && en) { const s0 = currentScore(), w0 = $('#staffWrap'); if (s0 && ss.dataset.ssel != null) w0.scrollLeft = Math.max(0, staffX(s0, i) - w0.clientWidth / 2); if (s0) Lead.tapF(mtof(toConcert(s0.notes[i].w)), 0.7); } return true; }
+    const dd = e.target.closest('[data-eddur]');
+    if (dd) { editScore(s => { if (s.notes[ui.sel]) s.notes[ui.sel].d = +dd.dataset.eddur; }); return true; }
+    const ed = e.target.closest('[data-ed]');
+    if (ed) {
+      const a = ed.dataset.ed;
+      if (a === 'undo') { const s = currentScore(); if (s && Undo.pop(s)) { if (ui.sel >= s.notes.length) ui.sel = null; touch(s); Store.save('songs'); redrawEdit(); } return true; }
+      editScore(s => {
+        const n = s.notes[ui.sel]; if (!n) return;
+        if (a === 'up' || a === 'down') { n.w = clamp(n.w + (a === 'up' ? 1 : -1), SCORE_LO, SCORE_HI); Lead.tapF(mtof(toConcert(n.w)), 0.7); }
+        else if (a === 'ins') { const c = {w:n.w, d:n.d}; if (n.r) { c.r = n.r; delete n.r; } s.notes.splice(ui.sel + 1, 0, c); ui.sel++; }
+        else if (a === 'del') { removeNote(s, ui.sel); ui.sel = null; }
+      });
+      if (a === 'del') toast('Note supprimée. « Annuler » la remet.');
+      return true;
+    }
+  }
   const b = e.target.closest('[data-sact]'); if (!b) return false;
   const a = b.dataset.sact, s = currentScore();
+  if (a === 'restoreAll') { const L = missingPresets(); L.forEach(restorePreset); Store.save('songs'); renderSongs(); toast(`${L.length} partition${L.length > 1 ? 's' : ''} restaurée${L.length > 1 ? 's' : ''}`); return true; }
+  if (a === 'restoreOne') {
+    const p = s && presetOf(s.id); if (!p) return true;
+    confirmBox('Revenir à la version d’origine ?', 'Tes changements sur cette partition seront perdus.', () => { restorePreset(p); Undo.id = null; ui.sel = null; Store.save('songs'); renderSongs(); toast('Partition d’origine remise'); }, 'Remettre');
+    return true;
+  }
   if (a === 'new') {
     const sc = {id:newId(), name:'', notes:[], u:Date.now()};
-    SCORES.push(sc); Store.save('songs'); ui.scoreId = sc.id; ui.scoreEdit = true; ui.mtab = 'scores'; Follow.arm(sc); renderNav(); renderSongs();
+    SCORES.push(sc); Store.save('songs'); ui.scoreId = sc.id; ui.scoreEdit = true; ui.sel = null; ui.mtab = 'scores'; Follow.arm(sc); renderNav(); renderSongs();
     setTimeout(() => { const inp = $('#scoreName'); if (inp) inp.focus(); }, 60);
   }
   else if (a === 'toggle') { if (Follow.on) Follow.stop(); else Follow.start(); }
@@ -3208,6 +3458,7 @@ function scoreClick(e){
     if (!ws.length) { toast(bad.length ? `Je ne reconnais pas : ${bad.slice(0, 4).join(' ')}` : 'Écris des notes d’abord.'); return true; }
     const fit = fitRange(a === 'text' ? ws : s.notes.map(n => n.w).concat(ws));
     const add = fit.ws.slice(a === 'text' ? 0 : s.notes.length).map((w, i) => bars[i] ? {w, d:null, bar:true} : {w, d:null});
+    Undo.push(s); ui.sel = null; if (a === 'text') delete s.lead;
     s.notes = (a === 'text' ? [] : s.notes.map((n, i) => Object.assign({}, n, {w:fit.ws[i]}))).concat(add);
     touch(s); Store.save('songs'); renderScore();
     toast(`${ws.length} note${ws.length > 1 ? 's' : ''} ${a === 'text' ? 'mises' : 'ajoutées'}${bad.length ? ` · ignoré : ${bad.slice(0, 3).join(' ')}` : ''}${fit.by ? ' · octave ajustée' : ''}`);
@@ -3519,6 +3770,8 @@ function keysHTML(){
   return `<div class="keys9" role="radiogroup" aria-label="Tonalité du duduk">${KEYS.map(x => `<button class="kb" role="radio" data-key="${x.id}" aria-checked="${x.id === k.id}"><b>${esc(keyLabel(x))}</b><span>${nameTXT(x.six - 3)} → ${nameTXT(x.six + 12)}</span></button>`).join('')}</div>`;
 }
 const namesSeg = () => `<div class="seg fit" role="radiogroup" aria-label="Noms des notes"><button role="radio" data-names="duduk" aria-checked="${isDuk()}">Duduk</button><button role="radio" data-names="piano" aria-checked="${!isDuk()}">Piano</button></div>`;
+const VERSION = 8;
+const standalone = () => navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 function settingsHTML(){
   const k = key(), kp = P.keys;
   const cap = a => ui.capture === a ? '<span class="kbd wait">Appuie…</span>' : `<span class="kbd">${esc(keyName(kp[a]))}</span>`;
@@ -3540,7 +3793,9 @@ function settingsHTML(){
     <div class="section"><div class="section-h">Sauvegarde</div><div class="list"><div class="row"><span class="grow val" style="white-space:normal" data-savenote>${saveNoteText()}</span></div>
         <button class="row" data-set="export"><span class="grow">Exporter une sauvegarde</span>${ICON.chevRow}</button>
         <label class="row" for="bakFile"><span class="grow">Importer une sauvegarde</span>${ICON.chevRow}</label></div>
-      <p class="section-f">${fr('Un fichier avec tes morceaux, tes réglages, ton temps de pratique et les enregistrements de ton duduk. Range-le dans Fichiers ou iCloud Drive : il te sert de filet de sécurité, ou pour passer sur un autre appareil. L’import fusionne les morceaux et les enregistrements, et reprend les réglages du fichier.')}</p></div>`;
+      <p class="section-f">${fr('Un fichier avec tes morceaux, tes réglages, ton temps de pratique et les enregistrements de ton duduk. Range-le dans Fichiers ou iCloud Drive : il te sert de filet de sécurité, ou pour passer sur un autre appareil. L’import fusionne les morceaux et les enregistrements, et reprend les réglages du fichier.')}</p></div>
+    ${Store.mode !== 'cloud' && !standalone() ? `<div class="section"><div class="section-h">Écran d’accueil</div><div class="card"><p>${fr('Installe l’app : dans Safari, Partager puis « Sur l’écran d’accueil » ; dans Chrome, le menu puis « Ajouter à l’écran d’accueil ». Safari peut effacer les données d’un site que tu n’ouvres plus, l’app installée est mieux protégée.')}</p><p>${fr('Tu as déjà des morceaux ici ? Exporte d’abord une sauvegarde, puis importe-la dans l’app installée : sur iPhone, elle démarre vide.')}</p></div></div>` : ''}
+    <p class="section-f" style="text-align:center">Duduk de poche, version ${VERSION}</p>`;
 }
 function soundHTML(){
   const vol = Math.round(P.damVol * 100);
@@ -3576,12 +3831,12 @@ function helpHTML(){
     ['Son du dam', 'Choisis le timbre, la douceur et le volume. Pour le son de ton propre duduk, enregistre tes notes de dam avec Dictaphone, 10 à 15 secondes chacune, et importe le fichier : l’app en fait une boucle sans couture et transpose pour les notes voisines.'],
     ['Noms des notes', `Par défaut, l’app parle duduk : la note porte le nom de son doigté. Six doigts + pouce = ${PC[P.notation][0]} sur tous les duduks ; sur un duduk en La, ce ${PC[P.notation][0]} sonne La au piano. Les morceaux suivent donc ton duduk si tu changes de tonalité.`],
     ['Morceaux', 'La suite des notes du dam d’un morceau, silences compris, enchaînées avec Suivant pendant que tu joues. Un repère facultatif par note, comme Refrain, s’affiche au bon moment.'],
-    ['Pédale ou clavier', `Une pédale Bluetooth ou un clavier pilotent le morceau ouvert : ${keyName(kp.toggle)} lance ou arrête, ${keyName(kp.next)} passe à la note suivante, ${keyName(kp.prev)} revient à la précédente. Touche l’écran une fois pour que l’app reçoive les touches.`],
+    ['Pédale ou clavier', `Une pédale Bluetooth ou un clavier pilotent le morceau ouvert : ${keyName(kp.toggle)} lance ou arrête, ${keyName(kp.next)} passe à la note suivante, ${keyName(kp.prev)} revient à la précédente. Dans une partition, elles lancent ou arrêtent l’écoute, passent la note et reviennent au début. Touche l’écran une fois pour que l’app reçoive les touches.`],
     ['Doigtés et exercices', 'Le tableau de ton duduk, demi-trous compris. Touche une colonne pour l’entendre, Tenir pour la garder. En dessous : les sons filés sur le dam, et la gamme dont le doigté défile avec le son.'],
-    ['Partitions et suivi en direct', 'Dans Morceaux, onglet Partitions : saisis une mélodie (touche les notes, colle-les en texte, ou importe un fichier MusicXML), puis touche Écouter et joue à ton rythme. L’app attend chaque note, la mesure au micro, la colore en vert, orange ou rouge selon la justesse, passe à la suivante et te fait un bilan à la fin. Pour une partition papier, envoie une photo à Claude : il te la transcrit.'],
+    ['Partitions et suivi en direct', 'Dans Morceaux, onglet Partitions : saisis une mélodie (touche les notes, colle-les en texte, ou importe un fichier MusicXML), puis touche Écouter et joue à ton rythme. L’app attend chaque note, la mesure au micro, la colore en vert, orange ou rouge selon la justesse, passe à la suivante et te fait un bilan à la fin. Pour une partition papier, passe par une app de scan ou MuseScore, puis importe le MusicXML.'],
     ['Rythme', 'Un métronome qui connaît les mesures impaires et les danses arméniennes, en clic ou au dhol. Il tourne en même temps que le dam.'],
     ['Guide', 'Ton temps de pratique, une séance du jour à cocher, l’analyse de justesse d’un enregistrement, et des fiches courtes sur l’anche, le souffle et l’embouchure.'],
-    ['Pas de son ?', 'Vérifie que l’iPhone n’est pas en mode silencieux et que le volume est monté.']
+    ['Pas de son ?', 'Vérifie que le téléphone n’est pas en mode silencieux et que le volume est monté.']
   ].map(([t, d]) => `<div class="section"><div class="section-h">${t}</div><div class="card"><p>${fr(d)}</p></div></div>`).join('');
 }
 let lastFocus = null;
@@ -3680,6 +3935,17 @@ function editSteps(fn){
 /* ---------- Pédale et clavier ---------- */
 let lastKey = 0;
 function pedal(act){
+  if (ui.tab === 'morceaux' && ui.scoreId) { // la pédale pilote la partition ouverte
+    if (ui.scoreEdit) return;
+    const s = scoreById(ui.scoreId); if (!s || !s.notes.length) return;
+    const play = P.scoreView === 'play', on = play ? Rhy.on : Follow.on;
+    if (Tuner.starting || Rhy.cal) return;
+    if (act === 'toggle') { if (play) { if (on) Rhy.stop(); else Rhy.start(); } else if (on) Follow.stop(); else Follow.start(); }
+    else if (act === 'prev') { if (play) { Rhy.stop(true); Rhy.from = 0; Rhy.clear(); } else Follow.reset(); renderScore(); }
+    else if (!play) Follow.skip();
+    else if (!on) Rhy.start();
+    return;
+  }
   if (act === 'toggle') {
     if (Player.song) Player.toggle();
     else if (Dam.on) Dam.stop();
@@ -3814,6 +4080,10 @@ function bind(){
       touch(s); Store.save('songs');
     }
   });
+  $('#view-morceaux').addEventListener('change', e => {
+    if (e.target.dataset.grp == null) return;
+    const s = currentScore(); if (s) { s.grp = +e.target.value; if (!presetOf(s.id)) touch(s); Store.save('songs'); renderScore(); }
+  });
   $('#miniInfo').addEventListener('click', () => {
     if (Drill.on) { ui.ex = 'drill'; routineGo('files'); }
     else if (Player.on && Player.song) openSong(Player.song.id);
@@ -3912,7 +4182,7 @@ function bind(){
     const spk = e.target.closest('[data-spick]');
     if (spk) {
       const sc = currentScore(); if (!sc) return;
-      const m = +spk.dataset.spick; sc.notes.push({w:m + shift(), d:null}); touch(sc); Store.save('songs');
+      const m = +spk.dataset.spick; Undo.push(sc); sc.notes.push({w:m + shift(), d:sc.notes.some(x => x.d != null) ? 1 : null}); touch(sc); Store.save('songs');
       Lead.tapF(mtof(m)); toast(`Ajouté : ${noteTXT(m)}`);
       const sub = $('#sheet .sub2'); if (sub) sub.textContent = `${sc.notes.length} note${sc.notes.length > 1 ? 's' : ''}`;
       return;
@@ -4007,7 +4277,7 @@ function start(data){
   if (migrateSongs() | seedScores()) Store.save('songs');
   bind(); renderAll(); route();
   try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({off:ui.off, set:ui.set, mode:ui.mode, tonic:ui.tonic, sBpm:ui.sBpm, ex:ui.ex, guide:ui.guide})); } catch (e) {}
-  if (/[?&]test\b/.test(location.search)) window.__duduk = {Follow, Rhy, AE, toConcert, parseNoteText, parseMusicXML, unzipXML, get SCORES(){ return SCORES; }, P, Recs, Dam, Drill, Practice, Lead, ui, Tuner, DSP, Store, Backup, Metro, Scale, mergeSongs, mergePrefs, cleanPrefs, needWake, get wakeLock(){ return wakeLock; }, get SONG_DEL(){ return SONG_DEL; }, analyzeAudio, analyzeIntonation, summarizeIntonation, bakeLoop, importRecs, get SONGS(){ return SONGS; }, noteTXT, gridNotes, todayDone, dayKey};
+  if (/[?&]test\b/.test(location.search)) window.__duduk = {metrics, pulses, figure, staffSVG, seedScores, Undo, Follow, Rhy, AE, toConcert, parseNoteText, parseMusicXML, unzipXML, get SCORES(){ return SCORES; }, P, Recs, Dam, Drill, Practice, Lead, ui, Tuner, DSP, Store, Backup, Metro, Scale, mergeSongs, mergePrefs, cleanPrefs, needWake, get wakeLock(){ return wakeLock; }, get SONG_DEL(){ return SONG_DEL; }, analyzeAudio, analyzeIntonation, summarizeIntonation, bakeLoop, importRecs, get SONGS(){ return SONGS; }, noteTXT, gridNotes, todayDone, dayKey};
   const ready = Store.init();
   if (ready && ready.then) ready.then(() => { if (Store.mode !== 'pending') maybeWelcome(); }); else maybeWelcome();
   Recs.ensure();
