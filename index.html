@@ -543,6 +543,8 @@ label.row{cursor:pointer}
 .voice-row > span{font-size:14px;color:var(--muted)}
 .voice-row p{grid-column:1 / -1;font-size:13px;line-height:1.4;color:var(--muted)}
 .voice-row .seg button{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.damvol{display:grid;grid-template-columns:auto 1fr 48px;align-items:center;gap:12px;width:100%;margin-top:14px;font-size:15px}
+.damvol .val{text-align:right}
 .app.stand{max-width:none}
 .app.stand .nav,.app.stand .tabbar,.app.stand .mini,.app.stand .song-title,.app.stand .voice-row,.app.stand #view-morceaux > .section{display:none}
 .app.stand main{overflow:hidden;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -556,6 +558,7 @@ label.row{cursor:pointer}
 .app.stand .player .cbar{grid-column:2;grid-row:1;margin:0;max-width:none}
 .app.stand .player .fw-msg{grid-column:2;grid-row:2;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .app.stand .player .controls{grid-column:3;grid-row:1 / 3;width:auto;margin:0;gap:8px}
+.app.stand .player .damvol{grid-column:1 / -1;grid-row:3;margin:0}
 .app.stand .player .round{width:44px;height:44px}
 .app.stand .player .round.main{width:50px;height:50px}
 .app.stand .player .nextbtn{display:none}
@@ -3158,6 +3161,7 @@ function renderScore(){
         <button class="round main" data-sact="toggle" aria-label="${F.on ? 'Arrêter l’écoute' : 'Écouter au micro'}">${F.on ? ICON.stop : ICON.play}</button>
         <button class="nextbtn" data-sact="skip"${F.done ? ' disabled' : ''}>Passer ${ICON.chevR}</button>
       </div>
+      ${damVolHTML(s)}
       ${Tuner.err && !F.on ? `<p class="tn-err" style="font-size:14px;color:var(--danger)">${esc(fr(Tuner.err))}</p>` : ''}
     </div>
     ${F.done ? followSummaryHTML() : ''}
@@ -3358,6 +3362,8 @@ const Follow = {
 // ---------- L'app joue : mélodies et dam d'une partition, calés sur l'horloge audio.
 const DYN = {ppp:.35, pp:.45, p:.6, mp:.75, mf:.88, f:1, ff:1.1, fff:1.2};
 const accDam = s => P.accDam && damOf(s) != null;
+// Volume du dam, sous les commandes : il se règle aussi pendant que le morceau tourne.
+const damVolHTML = s => { const v = Math.round(P.damVol * 100); return accDam(s) ? `<label class="damvol"><span>Dam</span><input type="range" id="scDamVol" min="0" max="100" step="1" value="${v}" style="--p:${v}%" aria-label="Volume du dam"><span class="val" id="scDamVolOut">${v}${NB}%</span></label>` : ''; };
 function scoreDam(s, on){
   if (on) { if (accDam(s)) Dam.play(toConcert(damOf(s)), 'score'); else if (Dam.on && Dam.source === 'score') Dam.stop(); }
   else if (Dam.on && Dam.source === 'score') Dam.stop();
@@ -3761,7 +3767,7 @@ function renderRhy(v, s){
         <button class="round" data-ract="restart" aria-label="Revenir au début">${ICON.prev}</button>
         <button class="round main" data-ract="toggle" aria-label="${R.on ? 'Arrêter' : hear ? 'Écouter le morceau' : 'Jouer en rythme'}">${R.on ? ICON.stop : ICON.play}</button>
         <button class="nextbtn" data-ract="loop">${R.loop ? 'Sans boucle' : 'Boucle'}</button>
-      </div>`}
+      </div>${damVolHTML(s)}`}
       ${Tuner.err && !R.on ? `<p class="tn-err" style="font-size:14px;color:var(--danger)">${esc(fr(Tuner.err))}</p>` : ''}
     </div>
     ${!hear && (R.done || (!R.on && R.res.length)) ? rhySummaryHTML() : ''}
@@ -4446,7 +4452,7 @@ function helpHTML(){
     ['Pédale ou clavier', `Une pédale Bluetooth ou un clavier pilotent le morceau ouvert : ${keyName(kp.toggle)} lance ou arrête, ${keyName(kp.next)} passe à la note suivante, ${keyName(kp.prev)} revient à la précédente. Dans une partition, elles lancent ou arrêtent la lecture, passent la note et reviennent au début. Touche l’écran une fois pour que l’app reçoive les touches.`],
     ['Doigtés et exercices', 'Le tableau de ton duduk, demi-trous compris. Touche une colonne pour l’entendre, Tenir pour la garder. En dessous : les sons filés sur le dam, et la gamme dont le doigté défile avec le son.'],
     ['Accueil', 'Suis le parcours débutant, fais les exercices de souffle, de vibrato et d’ornements, et retrouve ta pratique et les fiches. L’accordeur s’ouvre d’un toucher, en haut de chaque écran.'],
-    ['Écouter, Attente, En rythme', 'Trois façons d’ouvrir une partition. Écouter : l’app la joue, sans micro, pour l’apprendre à l’oreille. Attente : l’app attend chaque note. En rythme : la partition avance seule. Dans un morceau à deux voix, choisis Duduk 1, Duduk 2 ou les deux à l’écoute, et la voix que tu joues dans les autres modes. Le dam du morceau et l’autre voix peuvent t’accompagner : mets un casque, sinon le micro les entend. L’icône à côté des modes affiche la partition en pleine page.'],
+    ['Écouter, Attente, En rythme', 'Trois façons d’ouvrir une partition. Écouter : l’app la joue, sans micro, pour l’apprendre à l’oreille. Attente : l’app attend chaque note. En rythme : la partition avance seule. Dans un morceau à deux voix, choisis Duduk 1, Duduk 2 ou les deux à l’écoute, et la voix que tu joues dans les autres modes. Le dam du morceau et l’autre voix peuvent t’accompagner : mets un casque, sinon le micro les entend. Le volume du dam se règle sous les commandes, même pendant que ça joue. L’icône à côté des modes affiche la partition en pleine page.'],
     ['Partitions et suivi en direct', 'Dans Morceaux, onglet Partitions : saisis une mélodie (touche les notes, colle-les en texte, ou importe un fichier MusicXML), puis choisis Attente, touche le bouton de lecture et joue à ton rythme. L’app attend chaque note, la mesure au micro, la colore en vert, orange ou rouge selon la justesse, passe à la suivante et te fait un bilan à la fin. Pour une partition papier, passe par une app de scan ou MuseScore, puis importe le MusicXML.'],
     ['Rythme', 'Un métronome qui connaît les mesures impaires et les danses arméniennes, en clic ou au dhol. Il tourne en même temps que le dam.'],
     ['Guide', 'Dans l’accueil : ton temps de pratique, une séance du jour à cocher, l’analyse de justesse d’un enregistrement, et des fiches courtes sur l’anche, le souffle et l’embouchure.'],
@@ -4677,6 +4683,7 @@ function bind(){
     }
   });
   $('#view-morceaux').addEventListener('input', e => {
+    if (e.target.id === 'scDamVol') { P.damVol = +e.target.value / 100; setP(e.target); $('#scDamVolOut').textContent = `${e.target.value}${NB}%`; Dam.volume(); return; }
     if (e.target.id === 'voiceVol') { P.voiceVol = +e.target.value / 100; setP(e.target); $('#voiceVolOut').textContent = `${e.target.value}${NB}%`; return; }
     if (e.target.id === 'songSearch') {
       ui.query = e.target.value;
@@ -4693,6 +4700,7 @@ function bind(){
   });
   $('#view-morceaux').addEventListener('change', e => {
     if (e.target.dataset.sdam != null) { const s = currentScore(); if (s) { if (e.target.value) s.dam = +e.target.value; else s.dam = null; if (!presetOf(s.id)) touch(s); Store.save('songs'); renderScore(); } return; }
+    if (e.target.id === 'scDamVol') { Store.save('prefs'); renderSoundRow(); return; }
     if (e.target.id === 'voiceVol') { Store.save('prefs'); return; }
     if (e.target.dataset.grp == null) return;
     const s = currentScore(); if (s) { s.grp = +e.target.value; if (!presetOf(s.id)) touch(s); Store.save('songs'); renderScore(); }
