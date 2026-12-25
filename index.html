@@ -4075,7 +4075,7 @@ function guideHomeHTML(){
       ${guideRow('noms', 'Noms des notes', `Duduk et piano, pour ton duduk en ${keyLabel(key())}`)}
       ${guideRow('reperes', 'Repères', 'Le tsiranapogh, l’UNESCO')}
       <button class="row" data-home="help"><span class="grow"><span class="rname">Mode d’emploi</span><span class="rsub">Tout ce que fait l’app</span></span>${ICON.chevRow}</button>
-    </div></div>`;
+    </div><p class="section-f">${fr('L’app compte ses visites de façon anonyme.')}</p></div>`;
 }
 const card = (h, ...ps) => `<div class="section">${h ? `<div class="section-h">${h}</div>` : ''}<div class="card">${ps.map(x => `<p>${fr(x)}</p>`).join('')}</div></div>`;
 function analysisHTML(A){
@@ -4900,6 +4900,21 @@ function start(data){
   Store.init();
   Recs.ensure();
 }
+/* Compteur de visites anonyme (GoatCounter) : une requête à l'ouverture, seulement sur l'adresse publique.
+   Ni cookie, ni script externe, ni provenance. Bloqué ou hors ligne, l'app n'en sait rien. */
+function countVisit(){
+  if (location.hostname !== 'isma-labs.github.io' || /[?&]test\b/.test(location.search)) return;
+  const send = () => {
+    try {
+      const q = new URLSearchParams({p:'/duduk-de-poche/', t:document.title, s:screen.width, rnd:Math.random().toString(36).slice(2, 7)});
+      fetch('https://lamantine.goatcounter.com/count?' + q, {mode:'no-cors', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer', keepalive:true}).catch(() => {});
+    } catch (e) {}
+  };
+  if (document.visibilityState === 'visible') { send(); return; }
+  const f = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', f); send(); } };
+  document.addEventListener('visibilitychange', f);
+}
+countVisit();
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();
