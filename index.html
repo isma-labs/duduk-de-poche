@@ -7,50 +7,37 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Duduk">
 <title>Duduk de poche</title>
-<meta name="theme-color" content="#f5f0ea" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#12100e" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <style>
 :root{
-  /* Interface sobre, façon iOS : fonds gris groupés, cartes blanches, une seule couleur d’accent,
-     l’abricot, le bois du duduk (tsiranapogh, « tuyau d’abricotier »). Police système, SF Pro Rounded
-     pour les notes et les chiffres. Suit le mode clair ou sombre de l’iPhone. */
-  --bg:#f2f2f7;
-  --card:#ffffff;
-  --ink:#000000;
-  --muted:#6c6c70;
-  --line:#d1d1d6;
-  --accent:#b5481c;
-  --on-accent:#ffffff;
-  --fill:#e9e9ee;
-  --track:#e3e3e8;
-  --raised:#ffffff;
-  --tint:rgba(181,72,28,.12);
-  --tile:#ffffff;
-  --tile-alt:#e5e5ea;
-  --ok:#248a3d;
-  --okbg:rgba(52,199,89,.2);
-  --warn:#c27c00;
-  --danger:#e0352b;
-  --tabgray:#8e8e93;
-  --bar:rgba(249,249,251,.94);
+  /* v10 : fonds neutres, commandes noires (blanches en sombre). L’abricot, le bois du duduk, est réservé
+     à ce qui sonne et à la note en cours. Suit le mode clair ou sombre de l’iPhone. */
+  --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --muted:#6a6a6f; --line:#dcdce0; --accent:#c94f16; --on-accent:#fff; --main:#1d1d1f; --on-main:#fff;
+  --fill:#eaeaed; --track:#dedee3; --raised:#fff; --tint:rgba(201,79,22,.14); --tile:#fff; --tile-alt:#eaeaed;
+  --ok:#1a7f37; --okbg:rgba(52,199,89,.22); --warn:#8f6400; --danger:#d12c22; --tabgray:#8e8e93; --bar:rgba(255,255,255,.78); --edge:rgba(0,0,0,.07); --sheet:#f5f5f7;
+  --holeo:#f3e3cf; --holec:#1d1d1f;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
+  --round:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif; /* chiffrage et nuances de la portée */
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#000000; --card:#1c1c1e; --ink:#ffffff; --muted:#98989f; --line:#38383a; --accent:#ff9a5c; --on-accent:#2a1204;
-    --fill:#2c2c2e; --track:#39393d; --raised:#636366; --tint:rgba(255,154,92,.2); --tile:#2c2c2e; --tile-alt:#151517;
-    --ok:#30d158; --okbg:rgba(48,209,88,.22); --warn:#ffb340; --danger:#ff453a; --tabgray:#8d8d93; --bar:rgba(22,22,24,.94); color-scheme:dark;
+    --bg:#000; --card:#161618; --ink:#f5f5f7; --muted:#98989d; --line:#2f2f33; --accent:#ff8a4c; --on-accent:#210d02; --main:#f5f5f7; --on-main:#000;
+    --fill:#242427; --track:#39393e; --raised:#4a4a50; --tint:rgba(255,138,76,.22); --tile:#1c1c1f; --tile-alt:#0f0f11;
+    --ok:#30d158; --okbg:rgba(48,209,88,.24); --warn:#ffd60a; --danger:#ff5147; --tabgray:#8d8d93; --bar:rgba(30,30,33,.74); --edge:rgba(255,255,255,.1); --sheet:#0e0e10;
+    --holeo:#f3e3cf; --holec:#0b0b0c; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#000000; --card:#1c1c1e; --ink:#ffffff; --muted:#98989f; --line:#38383a; --accent:#ff9a5c; --on-accent:#2a1204;
-  --fill:#2c2c2e; --track:#39393d; --raised:#636366; --tint:rgba(255,154,92,.2); --tile:#2c2c2e; --tile-alt:#151517;
-  --ok:#30d158; --okbg:rgba(48,209,88,.22); --warn:#ffb340; --danger:#ff453a; --tabgray:#8d8d93; --bar:rgba(22,22,24,.94); color-scheme:dark;
+    --bg:#000; --card:#161618; --ink:#f5f5f7; --muted:#98989d; --line:#2f2f33; --accent:#ff8a4c; --on-accent:#210d02; --main:#f5f5f7; --on-main:#000;
+    --fill:#242427; --track:#39393e; --raised:#4a4a50; --tint:rgba(255,138,76,.22); --tile:#1c1c1f; --tile-alt:#0f0f11;
+    --ok:#30d158; --okbg:rgba(48,209,88,.24); --warn:#ffd60a; --danger:#ff5147; --tabgray:#8d8d93; --bar:rgba(30,30,33,.74); --edge:rgba(255,255,255,.1); --sheet:#0e0e10;
+    --holeo:#f3e3cf; --holec:#0b0b0c; color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0;padding:0}
@@ -440,67 +427,7 @@ label.row{cursor:pointer}
 .scores3 small{font-size:.55em;margin-left:1px}
 .scores3 span{font-size:12px;color:var(--muted)}
 
-/* ---------- v5 : habillage. Tons chauds de l'abricotier (le bois du duduk), cartes douces en relief léger,
-   titres en serif, boutons principaux en dégradé abricot. Mêmes classes, mêmes fonctions. */
-:root{
-  --bg:#f5f0ea; --card:#fffdfa; --ink:#1d1611; --muted:#6c6157; --line:#e4dace; --accent:#b4471b; --on-accent:#fff;
-  --fill:#efe7de; --track:#e4d9cd; --raised:#fffdfa; --tint:rgba(180,71,27,.10); --tile:#fffdfa; --tile-alt:#ebe2d7;
-  --tabgray:#74685d; --ok:#1c7434; --warn:#965d00; --danger:#c4281f; --bar:rgba(250,246,241,.92);
-  --serif:"New York",ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;
-  --sh:0 1px 2px rgba(74,44,20,.06),0 8px 24px -12px rgba(74,44,20,.18);
-  --sh-btn:0 8px 18px -8px rgba(180,71,27,.65);
-  --grad:linear-gradient(180deg,#bd5020 0%,#a83d15 100%);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#12100e; --card:#1d1a17; --ink:#f6efe7; --muted:#a69b90; --line:#36302a; --accent:#ff9a5c; --on-accent:#2a1204;
-    --fill:#2a2622; --track:#3b352f; --raised:#4b443d; --tint:rgba(255,154,92,.16); --tile:#24201c; --tile-alt:#171512;
-    --tabgray:#8f857b; --bar:rgba(24,21,18,.92);
-    --sh:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -14px rgba(0,0,0,.8); --sh-btn:0 8px 18px -8px rgba(255,140,70,.45);
-    --grad:linear-gradient(180deg,#ffab73 0%,#f2864a 100%);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#12100e; --card:#1d1a17; --ink:#f6efe7; --muted:#a69b90; --line:#36302a; --accent:#ff9a5c; --on-accent:#2a1204;
-  --fill:#2a2622; --track:#3b352f; --raised:#4b443d; --tint:rgba(255,154,92,.16); --tile:#24201c; --tile-alt:#171512;
-  --tabgray:#8f857b; --bar:rgba(24,21,18,.92);
-  --sh:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -14px rgba(0,0,0,.8); --sh-btn:0 8px 18px -8px rgba(255,140,70,.45);
-  --grad:linear-gradient(180deg,#ffab73 0%,#f2864a 100%);
-}
-.title,.song-title,.page-title{font-family:var(--serif);font-weight:700;letter-spacing:-.005em}
-.title{font-size:32px}
-.song-title{font-size:27px}
-.section-h{font-size:12px;font-weight:600;letter-spacing:.09em;color:var(--muted)}
-.card,.list{border-radius:16px;box-shadow:var(--sh)}
-.player{border-radius:22px;box-shadow:var(--sh);padding:18px 16px 16px}
-.staff-wrap,.fcard,.mini{border-radius:18px;box-shadow:var(--sh)}
-.tile{border-radius:14px;box-shadow:var(--sh)}
-.tile.alt,.sw.alt{box-shadow:none;outline:1px dashed color-mix(in srgb,var(--muted) 60%,transparent);outline-offset:-1px}
-.tile.alt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tile[aria-pressed="true"],.chip[aria-checked="true"],.btn:not(.tint):not(.gray),.round.main,.nextbtn:not(:disabled){background:var(--grad);box-shadow:var(--sh-btn)}
-.nextbtn:disabled{background:var(--fill);color:var(--muted);opacity:1}
-.btn.tint{background:var(--tint);color:var(--accent)}
-.round{background:var(--fill)}
-.round:active,.nextbtn:active,.btn:active,.tile:active{transform:scale(.97)}
-.round,.nextbtn,.btn,.chip{transition:transform .08s ease,box-shadow .2s ease}
-.seg{border-radius:11px;padding:3px}
-.seg button{border-radius:8px}
-.seg button[aria-checked="true"]{box-shadow:0 1px 2px rgba(74,44,20,.10),0 2px 8px -2px rgba(74,44,20,.14);color:var(--ink)}
-.mode-seg{background:var(--fill)}
-.mode-seg button{height:38px;font-size:15px}
-.mode-seg button[aria-checked="true"]{color:var(--accent)}
-.icon-btn,.key-btn{background:var(--card);box-shadow:var(--sh)}
-.tab[aria-selected="true"] svg{background:var(--tint);border-radius:10px;box-shadow:0 0 0 4px var(--tint)}
-.tab[aria-selected="true"]{font-weight:600}
-.player .step{letter-spacing:.08em;font-weight:600}
-.player .big{letter-spacing:-.01em}
 .staff .sl{stroke:color-mix(in srgb,var(--ink) 30%,transparent)}
-.lead{font-size:15.5px}
-.row{min-height:50px}
-.sheet{border-radius:20px 20px 0 0}
-.dialog{border-radius:18px}
-.toast{border-radius:14px}
-.tab{font-size:11px}
 .staff .lab{font-size:11px}
 .staff .rmk{font-size:10px}
 .staff .tsig{font:700 21px/1 var(--serif);fill:var(--ink)}
@@ -517,7 +444,6 @@ label.row{cursor:pointer}
 .now .nfing{flex:none;width:33px;height:142px}
 .now .nfing svg{display:block;width:33px;height:142px}
 .now .big{min-width:112px}
-.chip[aria-pressed="true"]{background:var(--grad);color:var(--on-accent)}
 .score-chips .chip[aria-pressed="true"] sub{color:inherit}
 .edit-note{margin-top:10px}
 /* v9 : signes de la portée, page, pleine page, accueil, exercices */
@@ -569,7 +495,7 @@ label.row{cursor:pointer}
 .app.stand .player .nextbtn{display:none}
 @media (max-height:500px){.staff-wrap.page{max-height:62vh}.app.stand .staff-wrap{padding:2px}}
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.quick button{background:var(--card);border-radius:16px;box-shadow:var(--sh);min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;text-align:center}
+.quick button{background:var(--card);border-radius:16px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;text-align:center}
 .quick svg{width:23px;height:23px;color:var(--accent)}
 .pathp{display:block;margin-top:8px}
 .nextstep .rname{color:var(--accent);font-weight:600}
@@ -582,6 +508,241 @@ label.row{cursor:pointer}
 .lab-res{font-size:15px;line-height:1.4}
 .app.stand ~ .toast{bottom:90px}
 @media (max-width:359px){.mode-seg button{font-size:13.5px;padding:0 3px}.mode-row{gap:5px}.lab .big.lab-orn{font-size:32px}}
+/* ---------- v10 : noir, blanc, gris. L’abricot ne sert qu’à ce qui sonne ou à la note en cours. ---------- */
+.app{position:relative}
+.title,.song-title,.page-title{font-family:var(--font);font-weight:700;letter-spacing:-.022em}
+.title{font-size:32px}
+button.title{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+button.title svg{width:13px;height:13px;color:var(--muted);margin-top:4px}
+.song-title{font-size:28px}
+.back.solo{width:40px;height:40px;border-radius:50%;background:var(--fill);justify-content:center;padding:0 2px 0 0;margin:0 12px 0 0;flex:none}
+.nt{min-width:0;font-size:18px;line-height:1.2;letter-spacing:-.015em}
+.nt b,.nt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt span{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:1px}
+.nav{position:absolute;inset:0 0 auto;z-index:5;padding-bottom:12px;background:linear-gradient(var(--bg) 72%,transparent);pointer-events:none}
+.nav > *{pointer-events:auto}
+main{padding-top:calc(max(8px,env(safe-area-inset-top)) + 62px);padding-bottom:calc(104px + env(safe-area-inset-bottom));scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.hasmini main{padding-bottom:calc(172px + env(safe-area-inset-bottom))}
+.view{gap:28px}
+.back,.text-btn,.row.add,.ic{color:var(--ink)}
+.back{font-weight:500}
+.icon-btn,.key-btn{background:var(--fill);color:var(--ink);height:40px}
+.icon-btn{width:40px}
+.key-btn{border-radius:20px;font-size:15px}
+.nav .text-btn{background:var(--fill);height:40px;border-radius:20px;padding:0 16px;font-size:15px;font-weight:600}
+.lead{font-size:15px;padding:0 4px}
+.section{gap:10px}
+.section-h{font-size:20px;font-weight:700;letter-spacing:-.018em;text-transform:none;color:var(--ink);padding:0 4px}
+.section-f,.legend2,.sources{padding:0 4px}
+.card,.list{border-radius:20px}
+.card{padding:18px}
+.row{min-height:54px;padding:11px 18px}
+.row + .row::before{left:18px;right:18px}
+.row.add svg{width:22px;height:22px}
+.th{text-transform:none;letter-spacing:0}
+.rsub{line-height:1.35}
+
+/* Commandes */
+.btn,.nextbtn{background:var(--main);color:var(--on-main)}
+.btn{height:52px;border-radius:26px}
+.btn.small{height:44px;border-radius:22px;padding:0 20px;font-weight:600}
+.btn.tint,.btn.gray{background:var(--fill);color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.round{color:var(--ink)}
+.round.main{background:var(--main);color:var(--on-main)}
+.round.main.on,.round.main[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.round[aria-pressed="true"]:not(.main){background:var(--main);color:var(--on-main)}
+.btn,.round,.chip,.tile,.icon-btn,.key-btn,.qk span,.col,.kb{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s ease,color .2s ease}
+.btn:active,.round:active,.chip:active,.tile:active,.icon-btn:active,.key-btn:active,.kb:active,.nav .text-btn:active{transform:scale(.95)}
+.list > .row:is(button,label):active,.rlink:active{background:var(--fill)}
+.rlink:active{background:none;opacity:.6}
+.seg{border-radius:12px;padding:3px}
+.seg button{height:34px;border-radius:9px;color:var(--muted);transition:color .2s ease}
+.seg button[aria-checked="true"]{color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.chip{height:38px;padding:0 16px;border-radius:19px}
+.chip[aria-checked="true"],.chip[aria-pressed="true"],.kb[aria-checked="true"]{background:var(--main);color:var(--on-main)}
+.switch[aria-checked="true"]{background:var(--main)}
+.switch[aria-checked="true"]::after{background:var(--on-main)}
+.stepper{height:36px;border-radius:18px}
+.stepper button{height:36px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--main) var(--p),var(--track) var(--p))}
+input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px;box-shadow:0 1px 5px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--main)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px}
+.tag{border-radius:8px}
+.kind.half,.kind.lip{color:var(--ink);background:var(--fill)}
+.prog{background:var(--track)} .prog i{background:var(--main)}
+.fw-prog i,.drill-live .prog i{background:var(--accent)}
+.chk[aria-checked="true"]{background:var(--main);color:var(--on-main)}
+.steps li::before{background:var(--fill);color:var(--ink)}
+.kbd.wait{background:var(--main);color:var(--on-main)}
+.tb .check{color:var(--ink)}
+.sound-ic{background:var(--fill);color:var(--ink);width:38px;height:38px;border-radius:12px}
+.ref{border-radius:16px} .ref-s{color:var(--muted)} .ref[aria-pressed="true"] .ref-s{color:var(--accent)}
+.nextstep .rname{color:var(--ink);font-weight:600}
+.search,.cue-in{border-radius:12px}
+
+/* Barre flottante et mini-lecteur */
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:18px max(12px,env(safe-area-inset-right)) max(12px,calc(env(safe-area-inset-bottom) - 8px)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px;align-items:center;background:linear-gradient(transparent,var(--bg) 78%);pointer-events:none}
+.dock > *{width:100%;max-width:480px;pointer-events:auto;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--edge),0 8px 30px rgba(0,0,0,.12)}
+.mini{margin:0;border-radius:26px;padding:5px 6px 5px 18px}
+.mbtn,.mbtn.nx{color:var(--ink)}
+.tabbar{border-top:0;border-radius:32px;padding:5px}
+.tab{color:var(--muted);font-size:11px;padding:7px 0 6px;border-radius:27px;gap:1px;transition:background-color .2s ease,color .2s ease}
+.tab svg{width:25px;height:25px}
+.tab[aria-selected="true"]{color:var(--ink);background:var(--fill);font-weight:600}
+.toast{bottom:calc(120px + env(safe-area-inset-bottom));border-radius:22px;background:var(--main);color:var(--on-main);padding:12px 20px}
+
+/* Accueil */
+.hero{display:block;width:100%;text-align:center;margin-top:2px}
+.hero svg{display:block;width:100%;height:auto;overflow:visible}
+.hero .wave{opacity:0;transition:opacity .5s ease;stroke:var(--accent)}
+.hero.on .wave{opacity:1}
+.hero.on .wave path{animation:wave 2.8s linear infinite}
+.hero.on .wave path + path{animation-duration:4.4s}
+@keyframes wave{to{transform:translateX(-90px)}}
+.hstat{display:block;font-size:15px;color:var(--muted);min-height:21px;margin-top:-2px}
+.hstat b{font-weight:600;color:var(--accent)}
+.quick{grid-template-columns:repeat(4,1fr);gap:4px;margin:0}
+.quick .qk{background:none;box-shadow:none;min-height:0;gap:8px;font-size:13px;font-weight:500;border-radius:16px}
+.qk span{width:60px;height:60px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.qk svg{width:26px;height:26px;color:var(--ink)}
+.qk:active span{transform:scale(.93)}
+.qk[aria-pressed="true"] span{background:var(--accent)}
+.qk[aria-pressed="true"] svg{color:var(--on-accent)}
+.lead-ic{width:26px;height:26px;flex:none;margin-right:4px}
+.menu-row{min-height:66px}
+.menu-row .rname{font-weight:600}
+.menu-row.row + .row::before{left:60px}
+.pathp{height:4px;max-width:220px}
+.week{height:74px;gap:10px} .wk i{background:var(--track);border-radius:6px;max-width:none}
+.wk.today i{background:var(--main)} .wk.today span{color:var(--ink)}
+
+/* Dam */
+.damp{background:var(--card);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.damp-top{display:flex;align-items:center;gap:14px}
+.damp .big{display:block;font:700 54px/1 var(--round);letter-spacing:-.03em}
+.damp .big sub{font-size:.42em;letter-spacing:0}
+.damp .val{display:block;margin-top:6px;font-size:15px}
+.damp .ctl{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:12px;font-size:16px;min-height:36px}
+.damp .ctl .val{margin:0;text-align:right}
+.damp .text-btn{align-self:flex-start;font-size:15px;height:32px;color:var(--muted)}
+.grid{gap:8px}
+.tile{border-radius:16px;height:58px}
+.tile .n{font-weight:600}
+.tile.alt,.sw.alt{background:var(--tile-alt);outline:0}
+.tile.alt .n{color:var(--muted)}
+.tile.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.tile .f.adj{color:var(--ink)}
+.tile[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.tile[aria-pressed="true"] .n{color:inherit}
+.tile .dot,.sw.do{background:var(--ink)}
+.sheet .tile{background:var(--card)} .sheet .tile.alt{background:var(--fill)}
+
+/* Morceaux et partitions */
+.art{width:50px;height:50px;border-radius:13px;background:var(--fill);flex:none;color:var(--ink)}
+.art svg{display:block;width:50px;height:50px}
+.score-row{min-height:76px}
+.score-row .rname{font-weight:600}
+.score-row.row + .row::before{left:80px}
+.mode-row{margin:0;gap:10px}
+.mode-seg button{height:40px;font-size:15px}
+.mode-seg button[aria-checked="true"]{color:var(--ink);font-weight:600}
+.stand-btn{color:var(--ink)}
+.voice-row{margin-top:-14px}
+.staff-wrap{border-radius:20px;padding:10px 0;margin-top:-8px}
+.staff .cur .ring{stroke:none;fill:var(--tint);r:13px}
+.staff .cur:not(.ok):not(.warn):not(.bad) .nh{fill:var(--accent);stroke:var(--accent)}
+.staff .cur:not(.ok):not(.warn):not(.bad) .nh.hollow{fill:var(--card)}
+.staff .cur:not(.ok):not(.warn):not(.bad) .st{stroke:var(--accent)}
+.staff .cur .lab{fill:var(--accent);font-weight:700}
+.player{border-radius:24px;padding:20px 18px 18px;margin-top:-12px}
+.player .step{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
+.player .big{font-weight:700;font-size:72px;letter-spacing:-.03em}
+.player .big sub{letter-spacing:0;font-size:.4em}
+.player .controls{justify-content:center;gap:26px}
+.round.main{width:72px;height:72px}
+.round.main svg{width:32px;height:32px}
+.round:not(.main) svg{width:25px;height:25px}
+.stand-btn.round svg{width:21px;height:21px}
+.damvol{border-top:.5px solid var(--line);padding-top:14px;margin-top:18px}
+.srow .num{background:var(--fill)}
+.pass.last{color:var(--ink);background:var(--fill)}
+.scores3 div:first-child b{color:var(--ink)}
+.more > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0 18px;border-radius:20px;background:var(--card);font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.more > summary::-webkit-details-marker{display:none}
+.more > summary svg{transform:rotate(90deg);transition:transform .25s ease}
+.more[open] > summary svg{transform:rotate(-90deg)}
+.more > div{display:flex;flex-direction:column;gap:26px;padding-top:20px}
+.app.stand main{padding-top:max(8px,env(safe-area-inset-top))}
+.app.stand .dock,.app.stand .more,.app.stand .alt2{display:none}
+.app.stand .staff-wrap,.app.stand .player{margin-top:0}
+.app.stand .damvol{border:0;padding:0}
+.app.score .more{width:100%;max-width:680px;align-self:center}
+
+/* Partition ouverte : les commandes de lecture prennent la place des onglets */
+.app.score:not(.stand) #view-morceaux{animation:none}
+.app.score:not(.stand) .tabbar{display:none}
+.app.score:not(.stand) .dock{padding-bottom:calc(max(12px,env(safe-area-inset-bottom) - 8px) + 92px)}
+.app.score:not(.stand) .player .controls{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px));z-index:7;width:calc(100% - 24px);max-width:480px;margin:0;height:84px;border-radius:42px;justify-content:space-evenly;gap:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--edge),0 8px 30px rgba(0,0,0,.12)}
+.app.score:not(.stand) .player .controls .round{width:60px;height:60px}
+.app.score:not(.stand) .player .controls .round:not(.main):not([aria-pressed="true"]){background:none}
+.app.score:not(.stand) .player .controls .round.main{width:68px;height:68px}
+.app.score .now{min-height:120px}
+.app.score .now .nfing,.app.score .now .nfing svg{height:120px;width:28px}
+.idle{font-style:normal;color:var(--muted);opacity:.5}
+
+#duoBal::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--track) calc(50% - 1px),var(--muted) calc(50% - 1px) calc(50% + 1px),var(--track) calc(50% + 1px))}
+#duoBal::-moz-range-progress{background:var(--track)}
+.duobal + .damvol{border:0;padding-top:0;margin-top:8px}
+.damvol.duobal span{font-size:14px;color:var(--muted)}
+.fw-dur.duo{font-size:17px;gap:32px} .fw-dur.duo b{font-weight:700}
+
+/* Doigtés */
+.fcard{border-radius:24px;padding:16px 18px 16px 8px}
+.fname{font-weight:700;font-size:60px;letter-spacing:-.03em}
+.fname sub{letter-spacing:0;font-size:.4em}
+.dd-body,.dd-thread{fill:url(#wood);stroke:none}
+.dd-hand text{letter-spacing:0;font-size:9px}
+.hole .open{stroke:none;fill:var(--holeo)}
+.hole.back .open{stroke:var(--muted);fill:var(--card)}
+.hole .cover,.hole .halfc{fill:var(--holec)}
+.col{border-radius:16px;width:52px}
+.col[aria-selected="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.col[aria-selected="true"] .col-name{color:var(--ink)}
+.drill-live{border-radius:20px;padding:16px 18px}
+
+/* Rythme */
+.metro{gap:22px}
+.bpm-num{font-weight:700;font-size:112px;letter-spacing:-.045em;line-height:.95}
+.beat{width:12px;height:12px} .beat.g{width:12px;height:18px;border-radius:6px} .beat.s{width:12px;height:26px;border-radius:6px}
+.beat.on{transform:scaleY(1.15)}
+.mctl{gap:30px}
+.tuner .tn-note{font-weight:700;font-size:84px;letter-spacing:-.03em;min-height:86px}
+
+/* Feuilles */
+.sheet-wrap,.dialog-wrap{background:rgba(0,0,0,.4);animation:dim .25s ease}
+@keyframes dim{from{background:transparent}}
+.sheet{background:var(--sheet);box-shadow:0 0 0 .5px var(--edge);border-radius:28px 28px 0 0;animation:sheet .38s cubic-bezier(.2,.85,.25,1)}
+@keyframes sheet{from{transform:translateY(60%)}}
+.sheet-head{position:relative;padding:18px 14px 8px 18px;touch-action:none}
+.sheet-head::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--track)}
+.sheet-head .text-btn{color:var(--ink);background:var(--fill);height:36px;border-radius:18px;padding:0 15px;font-size:15px;font-weight:600}
+.kb{border-radius:16px;padding:12px 4px}
+.dialog{border-radius:24px;width:290px}
+.dialog .acts button{color:var(--ink)} .dialog .acts .danger{color:var(--danger)}
+.eq i{border-radius:2px}
+@media (max-width:359px){.bpm-num{font-size:92px}.qk span{width:52px;height:52px}.damp .big{font-size:46px}.tile{height:52px}.player .controls{gap:18px}.title{font-size:27px}}
+@media (max-height:500px) and (orientation:landscape){.tab{flex-direction:row;justify-content:center;gap:6px;padding:4px 0}}
+.dd-reed{fill:#ecd29a;stroke:none} .dd-band{fill:#5a2b12} .dd-thread{fill:#7c1f1a}
+.fcard svg{color:var(--muted)}
+@media (max-width:359px){.row:has(> .seg.fit),.row:has(> .stepper){flex-wrap:wrap}.row:has(> .seg.fit) > .grow,.row:has(> .stepper) > .grow{flex:1 1 auto}}
+.fw-prog{align-self:center}
+.app.score .voice-row{width:100%;max-width:680px;align-self:center}
+.hero svg{max-width:460px;margin:0 auto}
+@media (max-height:500px) and (orientation:landscape){.hero svg{max-width:340px}.app.score:not(.stand) .player .controls{height:60px}.app.score:not(.stand) .player .controls .round,.app.score:not(.stand) .player .controls .round.main{width:48px;height:48px}}
 </style>
 </head>
 <body>
@@ -594,21 +755,18 @@ label.row{cursor:pointer}
   <main id="main">
     <!-- DAM -->
     <section class="view" id="view-dam" aria-labelledby="t-dam">
-      <p class="lead">Touche une note pour lancer le dam, retouche-la pour l’arrêter.</p>
+      <div class="damp">
+        <div class="damp-top"><div class="grow"><span class="big" id="selName">La</span><span class="val" id="selHz">220,0&nbsp;Hz</span></div>
+          <button class="round main" id="selPlay" aria-pressed="false" aria-label="Lancer le dam"></button></div>
+        <div class="ctl"><span>Volume</span><input type="range" id="selVol" min="0" max="100" step="1" value="50" aria-label="Volume de la note"><span class="val" id="selVolOut">50&nbsp;%</span></div>
+        <div class="ctl"><span>Justesse</span><span class="val" id="selAdj">±0&nbsp;cent</span>
+          <div class="stepper" role="group" aria-label="Justesse de la note"><button id="adjDown" aria-label="Baisser de 2 cents">−</button><i></i><button id="adjUp" aria-label="Monter de 2 cents">+</button></div></div>
+        <button class="text-btn" id="selReset" hidden>Remettre la note par défaut</button>
+      </div>
       <div class="section">
         <div class="grid g5" id="grid" role="group" aria-label="Notes du dam"></div>
         <p class="legend2" id="gridLegend"></p>
-      </div>
-      <div class="section">
-        <div class="section-h">Note choisie</div>
-        <div class="list">
-          <div class="row"><div class="note-head grow"><span class="big" id="selName">La</span><span class="val" id="selHz">220,0&nbsp;Hz</span></div></div>
-          <div class="row"><span class="grow">Justesse</span><span class="val" id="selAdj">±0&nbsp;cent</span>
-            <div class="stepper" role="group" aria-label="Justesse de la note"><button id="adjDown" aria-label="Baisser de 2 cents">−</button><i></i><button id="adjUp" aria-label="Monter de 2 cents">+</button></div></div>
-          <div class="row slider-row"><span>Volume</span><input type="range" id="selVol" min="0" max="100" step="1" value="50" aria-label="Volume de la note"><span class="val" id="selVolOut">50&nbsp;%</span></div>
-          <button class="row add" id="selReset" hidden>Remettre la note par défaut</button>
-        </div>
-        <p class="section-f">Mémorisé pour chaque note et pour chaque tonalité de duduk&nbsp;: cale le dam sur la justesse de ton instrument. 100&nbsp;cents font un demi-ton.</p>
+        <p class="section-f">Touche une note pour la lancer, retouche-la pour l’arrêter. Volume et justesse sont mémorisés note par note, pour chaque tonalité.</p>
       </div>
       <div class="section">
         <div class="section-h">Son du dam</div>
@@ -622,7 +780,6 @@ label.row{cursor:pointer}
 
     <!-- DOIGTÉS -->
     <section class="view" id="view-doigtes" aria-labelledby="t-doigtes" hidden>
-      <p class="lead" id="fingSub">Duduk en La</p>
       <div class="seg" id="setSeg" role="radiogroup" aria-label="Notes affichées">
         <button role="radio" data-v="nat" aria-checked="false">Naturelles</button>
         <button role="radio" data-v="chr" aria-checked="true">Chromatiques</button>
@@ -644,6 +801,7 @@ label.row{cursor:pointer}
       <div class="section">
         <div class="chart" id="chart" role="listbox" aria-label="Tableau des doigtés, du grave à l’aigu"></div>
         <p class="legend"><span><i class="c"></i>bouché</span><span><i></i>ouvert</span><span><i class="h"></i>demi-trou</span><span>Trous numérotés depuis l’anche</span></p>
+        <p class="section-f" id="fingSub"></p>
       </div>
       <div class="section" id="exSection">
         <div class="section-h">Exercices</div>
@@ -716,6 +874,7 @@ label.row{cursor:pointer}
     <section class="view" id="view-guide" aria-labelledby="t-guide" hidden></section>
   </main>
 
+  <div class="dock">
   <div class="mini" id="mini" hidden>
     <button class="info" id="miniInfo"><span class="eq" id="miniEq" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt"><span class="t1" id="miniT1"></span><span class="t2" id="miniT2"></span></span></button>
     <button class="mbtn nx" id="miniNext" aria-label="Note suivante" hidden></button>
@@ -734,6 +893,7 @@ label.row{cursor:pointer}
     <button class="tab" role="tab" id="t-rythme" data-tab="rythme" aria-controls="view-rythme" aria-selected="false">
       <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10.6 3.5h6.8l5 21H5.6z"/><path d="M14 19l6-11"/><path d="M8.8 19h10.4"/></svg>Rythme</button>
   </nav>
+  </div>
 </div>
 
 <input type="file" id="recFile" class="vh" accept="audio/*,.m4a,.mp3,.wav,.aac,.aif,.aiff,.caf" multiple tabindex="-1" aria-hidden="true">
@@ -774,7 +934,19 @@ function gearPath(){
   }
   return d + 'Z';
 }
+const line = d => `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  dam:line('<path d="M4 11v4M8.5 7.5v11M13 4v18M17.5 7.5v11M22 11v4"/>'),
+  metro:line('<path d="M9.8 3.5h6.4l4.6 19H5.2zM13 17.5L18.6 7M8 17.5h10"/>'),
+  notes:line('<path d="M9.5 19.5V6.2L20.5 4v13.2"/><circle cx="6.9" cy="19.5" r="2.6"/><circle cx="17.9" cy="17.2" r="2.6"/>'),
+  path:line('<path d="M6.5 22.5V4M6.5 5h13l-3 4.5 3 4.5h-13"/>'),
+  day:line('<circle cx="13" cy="13" r="9.3"/><path d="M9 13.4l2.8 2.8 5.4-6"/>'),
+  mic:line('<rect x="9.6" y="3.2" width="6.8" height="12.2" rx="3.4"/><path d="M5.6 12.4a7.4 7.4 0 0 0 14.8 0M13 19.8v3"/>'),
+  aim:line('<path d="M4 18a9.3 9.3 0 1 1 18 0M13 16.5l3.6-6.4"/><circle cx="13" cy="17.6" r="1.4"/>'),
+  book:line('<path d="M13 6.6C10.6 4.9 7.4 4.4 4 4.700v15.200c3.4-.3 6.6.2 9 1.9 2.4-1.7 5.6-2.2 9-1.900V4.700c-3.4-.3-6.6.2-9 1.900zM13 6.600v15.2"/>'),
+  help:line('<circle cx="13" cy="13" r="9.3"/><path d="M10.3 10.400a2.8 2.8 0 1 1 4 2.700c-.9.5-1.3 1-1.3 1.900M13 18v.1"/>'),
+  loop:line('<path d="M18.5 3.500l3 3-3 3M21.5 6.500H9a5 5 0 0 0-5 5v1M7.5 22.500l-3-3 3-3M4.5 19.500H17a5 5 0 0 0 5-5v-1"/>'),
+  next:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5.5v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.5 6.200v11.600c0 .8.9 1.3 1.6.8l7.3-4.900c.6-.4.6-1.3 0-1.700L7.1 5.400c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg>`,
   gear:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${gearPath()}"/><circle cx="12" cy="12" r="3"/></svg>`,
   chevL:`<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   chevR:`<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -782,7 +954,7 @@ const ICON = {
   play:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2c0 .8.9 1.3 1.6.8l10.3-6.6c.6-.4.6-1.3 0-1.7L9.6 4.6C8.9 4.1 8 4.6 8 5.4z" fill="currentColor"/></svg>`,
   stop:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>`,
   prev:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 6.2v11.6c0 .8-.9 1.3-1.6.8L9.6 13.7c-.6-.4-.6-1.3 0-1.7l7.3-4.9c.7-.4 1.6.1 1.6.9z" fill="currentColor"/></svg>`,
-  plus:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7.5v9M7.5 12h9" style="stroke:var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7.5v9M7.5 12h9" style="stroke:var(--card)" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   check:`<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   up:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   down:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -1004,7 +1176,7 @@ let SONGS = ((readLS(LS_S) || {}).list || []).filter(validSong);
 let SONG_DEL = cleanDel((readLS(LS_S) || {}).del);
 let SCORES = ((readLS(LS_S) || {}).scores || []).filter(validScore);
 const songsDoc = () => ({list:SONGS, scores:SCORES, del:SONG_DEL});
-const ui = {mtab:'dam', scoreId:null, scoreEdit:false, tab:'dam', songId:null, editing:false, query:'', off:0, set:'chr', mode:'nat', tonic:null, sBpm:72, capture:null, sheet:null,
+const ui = {mtab:'scores', more:false, scoreId:null, scoreEdit:false, tab:'dam', songId:null, editing:false, query:'', off:0, set:'chr', mode:'nat', tonic:null, sBpm:72, capture:null, sheet:null,
   ex:'drill', guide:null, guideFrom:null, stand:false, hpOk:false, analysis:null, anaBusy:false};
 
 /* ---------- Outils ---------- */
@@ -2186,7 +2358,7 @@ const ivName = s => s !== 0 && pcOf(s) === 0 ? 'octave' : IVN[pcOf(s)];
 const nearMidi = f => Math.round(69 + 12 * Math.log2(f / P.ref));
 function tunerInner(){
   const busy = Tuner.starting, on = Tuner.on;
-  return `<div class="tn-note" id="tnNote">${on ? '…' : '—'}</div>
+  return `<div class="tn-note" id="tnNote">${on ? '…' : '<i class="idle">♪</i>'}</div>
     <span class="cbar" aria-hidden="true"><i class="zone"></i><i class="mid"></i><i class="pt" id="tnPt" hidden></i></span>
     <div class="tn-c" id="tnCents" aria-live="polite"></div>
     <div class="tn-s" id="tnHz">${on ? 'Joue une note tenue' : busy ? 'Ouverture du micro…' : 'Le micro est coupé'}</div>
@@ -2207,7 +2379,7 @@ function tunerUpdate(){
     const note = $('#tnNote'), pt = $('#tnPt');
     if (note && pt) {
       if (!c) {
-        note.innerHTML = Tuner.on ? '…' : '—'; pt.hidden = true; $('#tnCents').textContent = '';
+        note.innerHTML = Tuner.on ? '…' : '<i class="idle">♪</i>'; pt.hidden = true; $('#tnCents').textContent = '';
         if (Tuner.on) $('#tnHz').textContent = 'Joue une note tenue';
         $('#tnDam').textContent = '';
       } else {
@@ -2318,7 +2490,7 @@ function holeG(id, x, y, r, cls){
 }
 function bigSVG(){
   const {x, y, r, thumb, tenth} = BIG, mid1 = (y[1] + y[3]) / 2, mid2 = (y[4] + y[7]) / 2;
-  let s = `<svg id="bigDuduk" viewBox="0 0 120 400" role="img" aria-label="Doigté sur le duduk">
+  let s = `<svg id="bigDuduk" viewBox="0 0 120 400" role="img" aria-label="Doigté sur le duduk"><defs>${woodDef('wood')}</defs>
   <g class="reed" id="bReed">
     <path class="dd-lip" d="M28 12l6 3-6 3zM80 12l-6 3 6 3z"/>
     <path class="dd-reed" d="M39 8Q54 2 69 8L61 60H47Z"/>
@@ -2328,8 +2500,8 @@ function bigSVG(){
   </g>
   <rect class="dd-body" x="34" y="70" width="40" height="32" rx="6"/>
   <rect class="dd-body" x="${x - 17}" y="98" width="34" height="298" rx="9"/>
-  <g class="dd-hand"><path d="M14 ${y[1] - 9}V${y[3] + 9}M14 ${y[1] - 9}H18M14 ${y[3] + 9}H18"/><text x="10" y="${mid1}" transform="rotate(-90 10 ${mid1})" text-anchor="middle">MAIN DU HAUT</text>
-  <path d="M14 ${y[4] - 9}V${y[7] + 9}M14 ${y[4] - 9}H18M14 ${y[7] + 9}H18"/><text x="10" y="${mid2}" transform="rotate(-90 10 ${mid2})" text-anchor="middle">MAIN DU BAS</text></g>`;
+  <g class="dd-hand"><path d="M14 ${y[1] - 9}V${y[3] + 9}M14 ${y[1] - 9}H18M14 ${y[3] + 9}H18"/><text x="10" y="${mid1}" transform="rotate(-90 10 ${mid1})" text-anchor="middle">Main du haut</text>
+  <path d="M14 ${y[4] - 9}V${y[7] + 9}M14 ${y[4] - 9}H18M14 ${y[7] + 9}H18"/><text x="10" y="${mid2}" transform="rotate(-90 10 ${mid2})" text-anchor="middle">Main du bas</text></g>`;
   for (let i = 1; i <= 8; i++) {
     s += `<text class="dd-num" x="31" y="${y[i] + 3.3}" text-anchor="end">${i}</text>`;
     s += holeG('bh' + i, x, y[i], r);
@@ -2373,7 +2545,7 @@ function renderNav(){
   $('.app').classList.toggle('score', !!(ui.tab === 'morceaux' && ui.scoreId && !ui.scoreEdit));
   const left = $('#navLeft'), acts = $('#navActs');
   if (ui.tab === 'morceaux' && ui.scoreId) {
-    left.innerHTML = `<button class="back" data-nav="sback">${ICON.chevL}<span>Partitions</span></button>`;
+    left.innerHTML = `<button class="back${ui.scoreEdit ? '' : ' solo'}" data-nav="sback" aria-label="Partitions">${ICON.chevL}${ui.scoreEdit ? '<span>Partitions</span>' : ''}</button>${ui.scoreEdit || !scoreById(ui.scoreId) ? '' : scoreHead(scoreById(ui.scoreId))}`;
     acts.innerHTML = ui.scoreEdit ? `<button class="text-btn bold" data-nav="sdone">Terminé</button>` : `<button class="text-btn" data-nav="sedit">Modifier</button>`;
   } else if (ui.tab === 'morceaux' && ui.songId) {
     left.innerHTML = `<button class="back" data-nav="back">${ICON.chevL}<span>Morceaux</span></button>`;
@@ -2381,11 +2553,12 @@ function renderNav(){
       ? `<button class="text-btn bold" data-nav="done">Terminé</button>`
       : `<button class="text-btn" data-nav="edit">Modifier</button>`;
   } else if (ui.tab === 'guide' && ui.guide) {
-    left.innerHTML = `<button class="back" data-nav="gback">${ICON.chevL}<span>${ui.guideFrom ? (ui.guideFrom.guide ? 'Parcours' : TITLES[ui.guideFrom.tab]) : 'Accueil'}</span></button>`;
+    left.innerHTML = `<button class="back" data-nav="gback">${ICON.chevL}<span>${ui.guideFrom ? (ui.guideFrom.guide ? 'Parcours' : TITLES[ui.guideFrom.tab]) : PARENT[ui.guide] ? GUIDE[PARENT[ui.guide]].t : 'Accueil'}</span></button>`;
     acts.innerHTML = '';
   } else {
-    left.innerHTML = `<h1 class="title">${TITLES[ui.tab]}</h1>`;
-    acts.innerHTML = `<button class="key-btn" data-nav="key" aria-label="Duduk en ${esc(keyLabel(key()))}, changer">en ${esc(keyLabel(key()))}</button>`
+    const home = ui.tab === 'guide';
+    left.innerHTML = home ? `<h1><button class="title" data-nav="key" aria-label="Duduk en ${esc(keyLabel(key()))}, changer de tonalité">Duduk en ${esc(pcName(key().six))}<svg viewBox="0 0 13 13" aria-hidden="true"><path d="M2 4.500l4.5 4.500L11 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1>` : `<h1 class="title">${TITLES[ui.tab]}</h1>`;
+    acts.innerHTML = (home ? '' : `<button class="key-btn" data-nav="key" aria-label="Duduk en ${esc(keyLabel(key()))}, changer">en ${esc(keyLabel(key()))}</button>`)
       + `<button class="icon-btn" data-nav="tuner" aria-label="Accordeur">${ICON.fork}</button>`
       + `<button class="icon-btn" data-nav="settings" aria-label="Réglages">${ICON.gear}</button>`;
   }
@@ -2442,6 +2615,8 @@ function renderGridActive(){
     b.setAttribute('aria-pressed', String(Dam.on && Dam.midi === m));
     b.classList.toggle('sel', P.sel === m);
   });
+  const pl = $('#selPlay'), on = Dam.on && Dam.midi === P.sel;
+  pl.innerHTML = on ? ICON.stop : ICON.play; pl.setAttribute('aria-pressed', String(on)); pl.setAttribute('aria-label', on ? 'Arrêter le dam' : 'Lancer le dam');
 }
 function renderNoteCard(){
   const m = P.sel, cfg = noteCfg(m);
@@ -2451,6 +2626,11 @@ function renderNoteCard(){
   const sv = $('#selVol'); sv.value = cfg.vol; setP(sv);
   $('#selVolOut').textContent = `${cfg.vol}${NB}%`;
   $('#selReset').hidden = cfg.c === 0 && cfg.vol === 50;
+}
+// Lance ou coupe le dam sur la note choisie (onglet Dam, accueil).
+function toggleDam(){
+  if (Dam.on && (Dam.midi === P.sel || ui.tab === 'guide')) { if (Drill.on) Drill.stop(); else if (Player.on) Player.stop(); else Dam.stop(); }
+  else { if (Player.on) Player.on = false; Dam.play(P.sel, 'free'); }
 }
 function setNote(m, patch){
   const cur = Object.assign(noteCfg(m), patch);
@@ -2470,8 +2650,8 @@ function songRowsHTML(){
     const prev = s.steps.length ? s.steps.map(stepPc).join(' · ') : 'Aucune note';
     return `<button class="row" data-open="${esc(s.id)}"><span class="grow"><span class="rname">${esc(s.name)}</span><span class="rsub">${esc(prev)}</span></span>${s.example ? '<span class="tag">Exemple</span>' : ''}${ICON.chevRow}</button>`;
   }).join('');
-  return `<button class="row add" data-act="new">${ICON.plus}<span>Nouveau morceau</span></button>${rows}`
-    + (q && !list.length ? `<div class="row"><span class="grow val">Aucun morceau ne correspond.</span></div>` : '');
+  return rows + (q && !list.length ? `<div class="row"><span class="grow val">Aucun morceau ne correspond.</span></div>` : '')
+    + `<button class="row add" data-act="new">${ICON.plus}<span>Nouveau morceau</span></button>`;
 }
 function renderSongs(){
   const v = $('#view-morceaux');
@@ -2480,7 +2660,7 @@ function renderSongs(){
   if (ui.songId && !song) ui.songId = null;
   if (!ui.songId && ui.mtab === 'scores') { v.innerHTML = mSegHTML() + scoresListHTML(); return; }
   if (!ui.songId) {
-    v.innerHTML = mSegHTML() + `<p class="lead">${fr('La suite des notes du dam, morceau par morceau. Ouvre un morceau et enchaîne ses notes avec Suivant ou une pédale.')}</p>
+    v.innerHTML = mSegHTML() + `<p class="lead">${fr('Les notes du dam d’un morceau, à enchaîner du doigt ou à la pédale.')}</p>
       ${SONGS.length >= 6 ? `<input class="search" id="songSearch" type="search" placeholder="Rechercher" value="${esc(ui.query)}" aria-label="Rechercher un morceau">` : ''}
       <div class="section"><div class="list" id="songRows">${songRowsHTML()}</div>
       <p class="section-f" data-savenote>${saveNoteText()}</p></div>`;
@@ -2517,8 +2697,8 @@ function renderSongs(){
       <div class="then">${esc(fr(then))}</div>
       <div class="controls">
         <button class="round" data-act="prev" aria-label="Note précédente"${idx === 0 ? ' disabled' : ''}>${ICON.prev}</button>
-        <button class="round main" data-act="toggle" aria-label="${playing ? 'Arrêter' : 'Lancer'}">${playing ? ICON.stop : ICON.play}</button>
-        <button class="nextbtn" data-act="next">Suivant ${ICON.chevR}</button>
+        <button class="round main${playing ? ' on' : ''}" data-act="toggle" aria-label="${playing ? 'Arrêter' : 'Lancer'}">${playing ? ICON.stop : ICON.play}</button>
+        <button class="round" data-act="next" aria-label="Note suivante">${ICON.next}</button>
       </div>
       <p class="hint">${fr(`Pédale ou clavier : ${keyName(kp.toggle)} lancer ou arrêter · ${keyName(kp.next)} suivant · ${keyName(kp.prev)} précédent`)}</p>
     </div>
@@ -3005,20 +3185,42 @@ function focusStaff(sc, i, at, smooth){
 // Doigté de la note en cours, à côté de son nom.
 function scoreFing(w){ const f = fingBy(w - 60); return f ? miniSVG(f, false) : ''; }
 function mSegHTML(){
-  return `<div class="seg" role="radiogroup" aria-label="Type de morceau" style="margin-bottom:14px"><button role="radio" data-mtab="dam" aria-checked="${ui.mtab !== 'scores'}">Notes du dam</button><button role="radio" data-mtab="scores" aria-checked="${ui.mtab === 'scores'}">Partitions</button></div>`;
+  return `<div class="seg" role="radiogroup" aria-label="Type de morceau" ><button role="radio" data-mtab="scores" aria-checked="${ui.mtab === 'scores'}">Partitions</button><button role="radio" data-mtab="dam" aria-checked="${ui.mtab !== 'scores'}">Notes du dam</button></div>`;
 }
 function scoresListHTML(){
   const list = SCORES.length ? SCORES.slice().sort((a, b) => a.name.localeCompare(b.name, 'fr', {sensitivity:'base'})) : [exampleScore()];
-  return `<p class="lead">${fr('La mélodie, note par note. Joue au micro : l’app suit ta progression et te dit pour chaque note si elle est juste.')}</p>
-    <div class="section"><div class="list">
-      <button class="row add" data-sact="new">${ICON.plus}<span>Nouvelle partition</span></button>
+  const heads = list.filter(s => voicesOf(s)[0].id === s.id || s.example); // une ligne par morceau, les voix se choisissent dedans
+  return `<div class="list">
+      ${heads.map(s => `<button class="row score-row" data-sopen="${esc(s.id)}"><span class="art">${contourSVG(s)}</span><span class="grow"><span class="rname">${esc(scoreTitle(s))}</span><span class="rsub">${esc(scoreSub(s))}</span></span>${s.example ? '<span class="tag">Exemple</span>' : ''}${ICON.chevRow}</button>`).join('')}
+      ${Scan.busy ? `<div class="row add busy">${esc(fr('Lecture de la partition… jusqu’à une minute'))}</div>` : ''}
+      <button class="row add" data-sact="add">${ICON.plus}<span>Ajouter une partition</span></button>
+      ${missingPresets().length ? `<button class="row" data-sact="restoreAll"><span>Restaurer les partitions d’origine (${missingPresets().length})</span></button>` : ''}
+    </div>`;
+}
+// Titre et sous-titre d’une partition : « Akh Naré-Naré », « 2 voix · dam Ré ».
+const cleanName = x => x.replace(/ \(dam [^)]*\)$/, '');
+const scoreTitle = s => cleanName((s.name || 'Sans titre').split(' · ')[0]);
+function scoreSub(s, solo){
+  const V = voicesOf(s).length, d = damOf(s), rest = V > 1 ? '' : cleanName(s.name.split(' · ').slice(1).join(' · '));
+  return [rest, solo ? '' : V > 1 ? `${V} voix` : `${s.notes.length} note${s.notes.length > 1 ? 's' : ''}`, d == null ? '' : `dam ${isDuk() ? spellName(d, fifthsOf(s)) : noteName(toConcert(d))}`].filter(Boolean).join(' · ');
+}
+// Partition ouverte : son titre est dans la barre du haut.
+const scoreHead = s => { const t = scoreSub(s, true); return `<h1 class="nt"><b>${esc(scoreTitle(s))}</b>${t ? `<span>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</span>` : ''}</h1>`; };
+// Vignette : le dessin de la mélodie, chaque trait est une note du début du morceau.
+function contourSVG(s){
+  const N = s.notes.slice(0, 10); if (!N.length) return '';
+  const w = N.map(n => Math.min(3, n.d || 1)), tot = w.reduce((a, b) => a + b, 0), lo = Math.min(...N.map(n => n.w)), hi = Math.max(...N.map(n => n.w));
+  let x = 9; const k = 32 / tot;
+  return `<svg viewBox="0 0 50 50" aria-hidden="true">${N.map((n, i) => { const a = x; x += w[i] * k; return `<rect x="${a.toFixed(1)}" y="${(hi === lo ? 23.5 : 35 - (n.w - lo) / (hi - lo) * 22).toFixed(1)}" width="${Math.max(1.4, w[i] * k - 1).toFixed(1)}" height="4" rx="1.6" fill="currentColor"/>`; }).join('')}</svg>`;
+}
+function addHTML(){
+  return `<div class="list">
+      <button class="row add" data-add="new">${ICON.plus}<span>Écrire note par note</span></button>
       <label class="row add" for="mxlFile">${ICON.plus}<span>Importer un fichier MusicXML</span></label>
-      ${Scan.busy ? `<div class="row add busy">${esc(fr('Lecture de la partition… jusqu’à une minute'))}</div>` : `<label class="row add" for="photoFile" data-scanrow${Scan.ok ? '' : ' hidden'}>${ICON.plus}<span>Scanner une photo de partition</span></label>`}
-      ${list.map(s => `<button class="row" data-sopen="${esc(s.id)}"><span class="grow"><span class="rname">${esc(s.name || 'Sans titre')}</span><span class="rsub">${s.notes.length} note${s.notes.length > 1 ? 's' : ''} · ${esc(s.notes.slice(0, 8).map(n => noteName(toConcert(n.w))).join(' '))}${s.notes.length > 8 ? '…' : ''}</span></span>${s.example ? '<span class="tag">Exemple</span>' : ''}${ICON.chevRow}</button>`).join('')}
-      ${missingPresets().length ? `<button class="row add" data-sact="restoreAll"><span>Restaurer les partitions d’origine (${missingPresets().length})</span></button>` : ''}
-    </div></div>
-    <div class="section"><div class="list"><div class="row"><span class="grow">Fichiers importés écrits pour</span><div class="seg fit" role="radiogroup" aria-label="Écriture des fichiers importés"><button role="radio" data-ssrc="duduk" aria-checked="${P.scoreSrc === 'duduk'}">Duduk</button><button role="radio" data-ssrc="piano" aria-checked="${P.scoreSrc === 'piano'}">Son réel</button></div></div></div>
-    <p class="section-f">${fr('Duduk : la partition est écrite comme pour le duduk, Do = six doigts + pouce. Son réel : écrite pour la voix, le piano ou le violon, l’app transpose pour ton duduk. Une partition papier ? Passe par une app de scan de partitions, ou recopie-la dans MuseScore, puis exporte en MusicXML.')}</p></div>`;
+      <label class="row add" for="photoFile" data-scanrow${Scan.ok ? '' : ' hidden'}>${ICON.plus}<span>Scanner une photo de partition</span></label>
+    </div>
+    <div class="section"><div class="list"><div class="row"><span class="grow">Fichier écrit pour</span><div class="seg fit" role="radiogroup" aria-label="Écriture des fichiers importés"><button role="radio" data-ssrc="duduk" aria-checked="${P.scoreSrc === 'duduk'}">Duduk</button><button role="radio" data-ssrc="piano" aria-checked="${P.scoreSrc === 'piano'}">Son réel</button></div></div></div>
+    <p class="section-f">${fr('Duduk : Do = six doigts + pouce. Son réel : écrit pour la voix, le piano ou le violon, l’app transpose pour ton duduk. Une partition papier ? Scanne-la avec une app de partitions ou recopie-la dans MuseScore, puis exporte en MusicXML.')}</p></div>`;
 }
 // Scan d’une photo : seulement dans claude.ai (capacité « sample » avec images), Claude lit la partition.
 const Scan = {
@@ -3071,14 +3273,14 @@ Règles : une entrée dans "parts" par portée ou voix ; chaque mesure est une l
 function openScore(id){
   const s = scoreById(id); if (!s) return;
   if (Player.on) Player.stop();
-  ui.scoreId = id; ui.scoreEdit = false; ui.mtab = 'scores'; Follow.arm(s); Rhy.arm(s);
+  const was = ui.scoreId; ui.scoreId = id; ui.scoreEdit = false; ui.mtab = 'scores'; Follow.arm(s); Rhy.arm(s);
   if (ui.tab !== 'morceaux') go('morceaux'); else { renderNav(); renderSongs(); }
-  $('#main').scrollTop = 0;
+  $('#main').scrollTop = 0; if (!was) slide(1);
 }
 function closeScore(){
   if (ui.scoreEdit) finishScoreEdit();
   Follow.stop(); Rhy.stop(true); ui.scoreId = null; ui.scoreEdit = false; if (ui.stand) setStand(false);
-  renderNav(); renderSongs(); $('#main').scrollTop = 0;
+  renderNav(); renderSongs(); $('#main').scrollTop = 0; slide(-1);
 }
 function startScoreEdit(){
   let s = scoreById(ui.scoreId); if (!s) return;
@@ -3148,12 +3350,11 @@ function renderScore(){
   if (ui.scoreEdit && !s.example) { v.innerHTML = scoreEditHTML(s); return; }
   $('.app').classList.add('score');
   const F = Follow, n = s.notes.length;
-  if (!n) { v.innerHTML = `<h2 class="song-title">${esc(s.name || 'Sans titre')}</h2><div class="card empty"><p>${fr('Pas encore de notes dans cette partition.')}</p><button class="btn small" data-sact="addfirst">Ajouter des notes</button></div>`; return; }
+  if (!n) { v.innerHTML = `<div class="card empty"><p>${fr('Pas encore de notes dans cette partition.')}</p><button class="btn small" data-sact="addfirst">Ajouter des notes</button></div>`; return; }
   if (P.scoreView !== 'wait') { Rhy.arm(s); renderRhy(v, s); return; }
   const idx = Math.min(F.idx, n - 1), cur = s.notes[idx], hasD = s.notes.some(x => x.d != null), tp = tempoOn(s);
   const marks = F.rhythmMarks();
-  v.innerHTML = `<h2 class="song-title">${esc(s.name || 'Sans titre')}</h2>
-    ${modeSegHTML()}${voiceSegHTML(s)}
+  v.innerHTML = `${modeSegHTML()}${voiceSegHTML(s)}
     <div class="staff-wrap${pageMode() ? ' page' : ''}" id="staffWrap">${staffHTML(s, F.res, F.done ? -1 : idx, marks)}</div>
     <div class="player follow">
       <div class="step" id="fwStep">${F.done ? 'Terminé' : `Note ${idx + 1} sur ${n}`}${F.on ? ' · j’écoute' : ''}</div>
@@ -3163,8 +3364,8 @@ function renderScore(){
       <div class="fw-msg" id="fwMsg" aria-live="polite">${F.done ? '' : F.on ? `Joue ${esc(scoreLabel(cur.w))}` : 'Touche le bouton et joue : l’app attend chaque note.'}</div>
       <div class="controls">
         <button class="round" data-sact="restart" aria-label="Recommencer depuis le début">${ICON.prev}</button>
-        <button class="round main" data-sact="toggle" aria-label="${F.on ? 'Arrêter l’écoute' : 'Écouter au micro'}">${F.on ? ICON.stop : ICON.play}</button>
-        <button class="nextbtn" data-sact="skip"${F.done ? ' disabled' : ''}>Passer ${ICON.chevR}</button>
+        <button class="round main${F.on ? ' on' : ''}" data-sact="toggle" aria-label="${F.on ? 'Arrêter l’écoute' : 'Écouter au micro'}">${F.on ? ICON.stop : ICON.play}</button>
+        <button class="round alt2" data-sact="skip" aria-label="Passer la note"${F.done ? ' disabled' : ''}>${ICON.next}</button>
       </div>
       ${damVolHTML(s)}
       ${Tuner.err && !F.on ? `<p class="tn-err" style="font-size:14px;color:var(--danger)">${esc(fr(Tuner.err))}</p>` : ''}
@@ -3174,11 +3375,12 @@ function renderScore(){
       <div class="row"><span class="grow">Durées</span><div class="seg fit" role="radiogroup" aria-label="Prise en compte des durées"><button role="radio" data-smode="tempo" aria-checked="${P.scoreMode === 'tempo'}"${hasD ? '' : ' disabled'}>Avec le rythme</button><button role="radio" data-smode="free" aria-checked="${P.scoreMode !== 'tempo' || !hasD}">Notes seules</button></div></div>
       ${tp ? `<div class="row"><span class="grow">Tempo</span><span class="val">♩${NB}=${NB}${P.scoreBpm}</span><div class="stepper"><button data-sact="bpmDown" aria-label="Ralentir">−</button><i></i><button data-sact="bpmUp" aria-label="Accélérer">+</button></div></div>` : ''}
     </div></div>
+    <details class="more"${ui.more ? ' open' : ''}><summary>Réglages${ICON.chevRow}</summary><div>
     ${accHTML(s)}
     <div class="section"><p class="section-f">${fr(tp
       ? 'Joue à ce tempo : la barre se remplit pendant que tu tiens la note, elle doit être pleine avant la suivante. L’app passe à la note suivante quand tu changes de note, ou quand tu rejoues la même note avec un coup de langue ou après un silence : tant que tu tiens, elle attend. Elle note la justesse (couleur de la note) et le rythme : sous la portée, « court » quand une note dure un tiers de moins que prévu, « long » quand elle dure moitié plus, comparé à ton propre tempo.'
       : hasD ? 'Notes seules : l’app suit les notes sans regarder leur durée. Elle passe à la suivante quand tu changes de note, ou quand tu rejoues la même avec un coup de langue.' : 'Cette partition n’a pas de durées : l’app suit les notes seules. Importe un fichier MusicXML pour avoir aussi le rythme.')}
-      ${fr(` ${tolText()} Touche une note de la portée pour reprendre à partir d’elle.`)}</p></div>`;
+      ${fr(` ${tolText()} Touche une note de la portée pour reprendre à partir d’elle.`)}</p></div></div></details>`;
   const wrap = $('#staffWrap');
   if (wrap) focusStaff(s, idx, .5);
 }
@@ -3769,8 +3971,7 @@ function renderRhy(v, s){
   const lat = P.micLat >= 0 ? `${P.micLat}${NB}ms` : 'auto';
   const loopTxt = R.pick === 1 ? 'Touche la 1re note' : R.pick === 2 ? 'Touche la dernière note' : R.loop ? `Notes ${R.loop.a + 1} à ${R.loop.b + 1}` : 'Toute la partition';
   const startTxt = R.loop ? `le passage (notes ${R.loop.a + 1} à ${R.loop.b + 1})` : R.from ? `la note ${R.from + 1}` : 'le début';
-  v.innerHTML = `<h2 class="song-title">${esc(s.name || 'Sans titre')}</h2>
-    ${modeSegHTML()}${voiceSegHTML(s)}
+  v.innerHTML = `${modeSegHTML()}${voiceSegHTML(s)}
     <div class="staff-wrap${R.pick ? ' picking' : ''}${pageMode() ? ' page' : ''}" id="staffWrap">${rhyStaff(s)}</div>
     <div class="player follow rhy">
       ${R.cal ? `<div class="step">Calibrage</div><div class="big count">♪</div><div class="fw-msg">${esc(fr('Joue une note brève sur chacun des 8 clics, n’importe laquelle. L’app mesure le décalage de ton micro.'))}</div>`
@@ -3782,8 +3983,8 @@ function renderRhy(v, s){
       <div class="passes" id="rhPass">${R.on ? R.passHTML() : ''}</div>
       <div class="controls">
         <button class="round" data-ract="restart" aria-label="Revenir au début">${ICON.prev}</button>
-        <button class="round main" data-ract="toggle" aria-label="${R.on ? 'Arrêter' : hear ? 'Écouter le morceau' : 'Jouer en rythme'}">${R.on ? ICON.stop : ICON.play}</button>
-        <button class="nextbtn" data-ract="loop">${R.loop ? 'Sans boucle' : 'Boucle'}</button>
+        <button class="round main${R.on ? ' on' : ''}" data-ract="toggle" aria-label="${R.on ? 'Arrêter' : hear ? 'Écouter le morceau' : 'Jouer en rythme'}">${R.on ? ICON.stop : ICON.play}</button>
+        <button class="round alt2" data-ract="loop" aria-pressed="${!!R.loop}" aria-label="${R.loop ? 'Enlever la boucle' : 'Choisir un passage à jouer en boucle'}">${ICON.loop}</button>
       </div>${duoBalHTML(s)}${damVolHTML(s)}`}
       ${Tuner.err && !R.on ? `<p class="tn-err" style="font-size:14px;color:var(--danger)">${esc(fr(Tuner.err))}</p>` : ''}
     </div>
@@ -3791,14 +3992,17 @@ function renderRhy(v, s){
     <div class="section"><div class="list">
       <div class="row"><span class="grow">Tempo</span><span class="val">♩${NB}=${NB}${P.scoreBpm}</span><div class="stepper"><button data-sact="bpmDown" aria-label="Ralentir">−</button><i></i><button data-sact="bpmUp" aria-label="Accélérer">+</button></div></div>
       <div class="row"><span class="grow">Vitesse</span><div class="seg fit" role="radiogroup" aria-label="Vitesse">${[0.5, 0.75, 1].map(x => `<button role="radio" data-rspeed="${x}" aria-checked="${P.rhySpeed === x}">${Math.round(x * 100)}${NB}%</button>`).join('')}</div></div>
-      ${mt.groups.length > 1 ? `<label class="row"><span class="grow">Appuis de la mesure</span><select class="menu" data-grp aria-label="Appuis de la mesure"${R.on ? ' disabled' : ''}>${mt.groups.map((g, i) => `<option value="${i}"${i === mt.gi ? ' selected' : ''}>${g.join(' + ')}</option>`).join('')}</select></label>` : ''}
       <div class="row"><span class="grow">Passage</span><span class="val">${esc(loopTxt)}</span>${R.loop || R.pick ? `<button class="text-btn" data-ract="loopClear">Effacer</button>` : `<button class="text-btn" data-ract="loopPick">Choisir</button>`}</div>
+    </div></div>
+    <details class="more"${ui.more ? ' open' : ''}><summary>Réglages${ICON.chevRow}</summary><div>
+    ${accHTML(s)}
+    ${mt.groups.length > 1 || !hear ? `<div class="section"><div class="section-h">Mesure et micro</div><div class="list">
+      ${mt.groups.length > 1 ? `<label class="row"><span class="grow">Appuis de la mesure</span><select class="menu" data-grp aria-label="Appuis de la mesure"${R.on ? ' disabled' : ''}>${mt.groups.map((g, i) => `<option value="${i}"${i === mt.gi ? ' selected' : ''}>${g.join(' + ')}</option>`).join('')}</select></label>` : ''}
       ${hear ? '' : `<div class="row"><span class="grow">Clics pendant le morceau</span><button class="switch" role="switch" data-ract="click" aria-checked="${P.rhyClick}" aria-label="Clics pendant le morceau"></button></div>
       <div class="row"><span class="grow">Latence du micro</span><span class="val">${lat}</span><button class="text-btn" data-ract="calib"${R.on ? ' disabled' : ''}>Calibrer</button></div>`}
-    </div></div>
-    ${accHTML(s)}
+    </div></div>` : ''}
     <div class="section"><p class="section-f">${fr(hear ? `L’app joue la partition au tempo choisi${hasD ? '' : ', une note par temps'}. Écoute d’abord, chante ou suis les doigtés, puis passe en Attente ou En rythme. Choisis un passage pour l’entendre en boucle, ralentis à 50 ou 75${NB}%, ou touche une note pour partir de là. Le micro reste coupé.` : `En rythme : après le décompte, le curseur avance seul ; joue chaque note au moment où il l’atteint et tiens-la jusqu’à la suivante. Chaque note est jugée sur la justesse (couleur), l’attaque (« tôt », « tard », « liée » si une note répétée n’est pas rejouée) et la tenue. Le morceau continue même si tu décroches. ${hasD ? '' : 'Cette partition n’a pas de durées : chaque note compte pour un temps. '}Le doigté affiché est celui de la note en cours. ${tolText()} Choisis un passage pour le jouer en boucle, ralentis à 50 ou 75${NB}%, et calibre une fois la latence avec ton micro ou tes écouteurs. Touche une note pour partir de là.`)}</p>
-    </div>`;
+    </div></div></details>`;
   const wrap = $('#staffWrap'), i0 = R.loop ? R.loop.a : R.from;
   if (wrap && !R.on) focusStaff(s, i0, .35);
   else if (wrap && R.ci >= 0) focusStaff(s, R.ci, .35);
@@ -3855,10 +4059,14 @@ function fwLive(dev, msg, bad){
   else { pt.hidden = false; pt.style.left = `${50 + clamp(dev, -50, 50)}%`; pt.setAttribute('class', 'pt ' + scCls(dev)); }
   m.textContent = fr(msg); m.classList.toggle('bad', !!bad);
 }
+function newScore(){
+  const sc = {id:newId(), name:'', notes:[], u:Date.now()};
+  SCORES.push(sc); Store.save('songs'); ui.scoreId = sc.id; ui.scoreEdit = true; ui.sel = null; ui.mtab = 'scores'; Follow.arm(sc); renderNav(); renderSongs(); $('#main').scrollTop = 0;
+  setTimeout(() => { const inp = $('#scoreName'); if (inp) inp.focus(); }, 60);
+}
 function scoreClick(e){
   const so = e.target.closest('[data-sopen]'); if (so) { openScore(so.dataset.sopen); return true; }
   if (ui.scoreId && !ui.scoreEdit && rhyClick(e)) return true;
-  const src = e.target.closest('[data-ssrc]'); if (src) { P.scoreSrc = src.dataset.ssrc; Store.save('prefs'); renderSongs(); return true; }
   const sm = e.target.closest('[data-smode]'); if (sm && !sm.disabled) { P.scoreMode = sm.dataset.smode; Store.save('prefs'); renderScore(); return true; }
   const si = e.target.closest('[data-si]'); if (si && ui.scoreId && !ui.scoreEdit) { Follow.jump(+si.dataset.si); return true; }
   if (ui.scoreId && ui.scoreEdit) {
@@ -3890,11 +4098,8 @@ function scoreClick(e){
     confirmBox('Revenir à la version d’origine ?', 'Tes changements sur cette partition seront perdus.', () => { restorePreset(p); Undo.id = null; ui.sel = null; Store.save('songs'); renderSongs(); toast('Partition d’origine remise'); }, 'Remettre');
     return true;
   }
-  if (a === 'new') {
-    const sc = {id:newId(), name:'', notes:[], u:Date.now()};
-    SCORES.push(sc); Store.save('songs'); ui.scoreId = sc.id; ui.scoreEdit = true; ui.sel = null; ui.mtab = 'scores'; Follow.arm(sc); renderNav(); renderSongs();
-    setTimeout(() => { const inp = $('#scoreName'); if (inp) inp.focus(); }, 60);
-  }
+  if (a === 'add') { openSheet('add'); return true; }
+  if (a === 'new') newScore();
   else if (a === 'toggle') { if (Follow.on) Follow.stop(); else withPhones(Follow.score, () => Follow.start()); }
   else if (a === 'restart') { Follow.reset(); renderScore(); }
   else if (a === 'skip') Follow.skip();
@@ -3921,11 +4126,16 @@ function scoreClick(e){
 }
 
 /* ---------- Rendus : lecture en cours ---------- */
+// Le mini-lecteur se cache là où l’écran a déjà les commandes du dam : onglet Dam et accueil.
+function syncMini(){
+  const active = (Dam.on && Dam.source !== 'score') || Player.on, dup = !Player.on && !Drill.on && (ui.tab === 'dam' || (ui.tab === 'guide' && !ui.guide));
+  $('#mini').hidden = !active || dup; $('.app').classList.toggle('hasmini', active && !dup);
+}
 function renderPlaying(){
   renderGridActive();
   const mini = $('#mini');
   const active = (Dam.on && Dam.source !== 'score') || Player.on;
-  mini.hidden = !active;
+  syncMini(); renderHome();
   if (active) {
     const inSong = Player.on && Player.song;
     $('#miniT1').innerHTML = Dam.on ? `${noteHTML(Dam.midi)} · ${hzTxt(damFreq(Dam.midi))}` : 'Silence';
@@ -4059,6 +4269,7 @@ function renderMetroBtn(){
   b.setAttribute('aria-pressed', String(Metro.on));
   b.setAttribute('aria-label', Metro.on ? 'Arrêter le métronome' : 'Lancer le métronome');
   b.innerHTML = Metro.on ? ICON.stop : ICON.play;
+  renderHome();
 }
 function lightBeat(i){ $$('#pulse .beat').forEach(el => el.classList.toggle('on', +el.dataset.i === i)); }
 
@@ -4081,29 +4292,67 @@ const guideRow = (id, t, sub) => `<button class="row" data-guide="${id}"><span c
 function guideHomeHTML(){
   const done = todayDone(), all = done.length >= ROUTINE.length;
   const next = PATH.find(x => !P.path.includes(x.id)), nDone = PATH.filter(x => P.path.includes(x.id)).length;
-  return `<div class="quick"><button data-guide="tuner">${ICON.fork}<span>Accordeur</span></button><button data-home="scores">${ICON.play}<span>Partitions</span></button><button data-go="files">${ICON.up}<span>Sons filés</span></button></div>
-    <div class="section"><div class="section-h">Apprendre</div><div class="list">
-      <button class="row" data-guide="parcours"><span class="grow"><span class="rname">Parcours débutant</span><span class="rsub">${nDone} étape${nDone > 1 ? 's' : ''} sur ${PATH.length}${next ? ` · ensuite : ${esc(next.t)}` : ''}</span><span class="prog pathp"><i style="transform:scaleX(${(nDone / PATH.length).toFixed(3)})"></i></span></span>${ICON.chevRow}</button>
-      ${guideRow('exos', 'Exercices au micro', 'Souffle, vibrato, ornements')}
-    </div></div>
+  const mrow = (ic, attr, t, sub, extra) => `<button class="row menu-row" ${attr}><span class="lead-ic">${ICON[ic]}</span><span class="grow"><span class="rname">${esc(t)}</span><span class="rsub">${esc(fr(sub))}</span>${extra || ''}</span>${ICON.chevRow}</button>`;
+  const qk = (id, attr, ic, t) => `<button class="qk" id="${id}" ${attr}><span>${ICON[ic]}</span>${t}</button>`;
+  return `<div><button class="hero" id="hero" data-home="dam" aria-label="Lancer ou arrêter le dam">${heroSVG()}</button><span class="hstat" id="hStat" style="text-align:center"></span></div>
+    <div class="quick">${qk('hqDam', 'data-home="dam" aria-pressed="false"', 'dam', 'Dam')}${qk('hqTuner', 'data-guide="tuner"', 'fork', 'Accordeur')}${qk('hqMetro', 'data-home="metro" aria-pressed="false"', 'metro', 'Métronome')}${qk('hqScores', 'data-home="scores"', 'notes', 'Partitions')}</div>
+    <div class="list">
+      ${mrow('path', 'data-guide="parcours"', 'Parcours débutant', next ? `Étape ${PATH.indexOf(next) + 1} sur ${PATH.length} : ${next.t}` : 'Les quatorze étapes sont faites', `<span class="prog pathp"><i style="transform:scaleX(${(nDone / PATH.length).toFixed(3)})"></i></span>`)}
+      ${mrow('day', 'data-guide="seance"', 'Séance du jour', all ? 'Complète. À demain !' : `${done.length} sur ${ROUTINE.length}`)}
+      ${mrow('mic', 'data-guide="exos"', 'Exercices au micro', 'Souffle, vibrato, ornements')}
+      ${mrow('aim', 'data-guide="justesse"', 'Justesse', 'Accordeur, octave, enregistrement')}
+      ${mrow('book', 'data-guide="fiches"', 'Fiches', 'Anche, souffle, embouchure')}
+      ${mrow('help', 'data-home="help"', 'Mode d’emploi', 'Tout ce que fait l’app')}
+    </div>
     <div class="section"><div class="section-h">Ta pratique</div><div class="card" id="practiceCard">${practiceInner()}</div>
-      <p class="section-f">${fr('Compté tout seul quand le dam, un morceau, le métronome ou un exercice tourne.')}</p></div>
-    <div class="section"><div class="section-h">Séance du jour</div><div class="list">
-      ${ROUTINE.map(r => { const on = done.includes(r.id); return `<div class="row${on ? ' done' : ''}"><button class="chk" role="checkbox" aria-checked="${on}" data-chk="${r.id}" aria-label="${esc(r.t)} : fait">${ICON.check}</button><button class="rlink grow" data-go="${r.id}"><span class="grow"><span class="rname">${esc(r.t)}</span><span class="rsub">${esc(fr(r.s))}</span></span>${ICON.chevRow}</button></div>`; }).join('')}
-    </div><p class="section-f">${fr(all ? 'Séance complète. À demain !' : 'Coche au fil de la séance. Les sons filés, la gamme et le morceau se cochent tout seuls quand tu vas au bout. Tout repart à zéro demain.')}</p></div>
-    <div class="section"><div class="section-h">Justesse</div><div class="list">
-      ${guideRow('tuner', 'Accordeur en direct', 'Au micro : ta note, l’écart en cents, et contre le dam')}
-      ${guideRow('octave', 'Vérifier l’octave', 'Le test de l’anche, avec deux notes de référence')}
-      ${guideRow('analyse', 'Analyser un enregistrement', 'Note par note, l’écart en cents et quoi corriger')}
-    </div></div>
-    <div class="section"><div class="section-h">Fiches</div><div class="list">
+      <p class="section-f">${fr('Compté tout seul quand le dam, un morceau, le métronome ou un exercice tourne. L’app compte ses visites de façon anonyme.')}</p></div>`;
+}
+function seanceHTML(){
+  const done = todayDone();
+  return `<div class="list">${ROUTINE.map(r => { const on = done.includes(r.id); return `<div class="row${on ? ' done' : ''}"><button class="chk" role="checkbox" aria-checked="${on}" data-chk="${r.id}" aria-label="${esc(r.t)} : fait">${ICON.check}</button><button class="rlink grow" data-go="${r.id}"><span class="grow"><span class="rname">${esc(r.t)}</span><span class="rsub">${esc(fr(r.s))}</span></span>${ICON.chevRow}</button></div>`; }).join('')}</div>
+    <p class="section-f">${fr(done.length >= ROUTINE.length ? 'Séance complète. À demain !' : 'Coche au fil de la séance. Les sons filés, la gamme et le morceau se cochent tout seuls quand tu vas au bout. Tout repart à zéro demain.')}</p>`;
+}
+const justesseHTML = () => `<div class="list">
+      ${guideRow('tuner', 'Accordeur en direct', 'Ta note au micro, et contre le dam')}
+      ${guideRow('octave', 'Vérifier l’octave', 'Le test de l’anche, en deux notes')}
+      ${guideRow('analyse', 'Analyser un enregistrement', 'Note par note, et quoi corriger')}
+    </div>`;
+const fichesHTML = () => `<div class="list">
       ${guideRow('anche', 'L’anche', 'Préparer, régler la bride et le fil, ranger')}
       ${guideRow('souffle', 'Souffle et respiration circulaire', 'Avec une paille et un verre d’eau')}
       ${guideRow('jeu', 'Embouchure et doigts', 'Lèvres, joues, mains, vibrato')}
       ${guideRow('noms', 'Noms des notes', `Duduk et piano, pour ton duduk en ${keyLabel(key())}`)}
       ${guideRow('reperes', 'Repères', 'Le tsiranapogh, l’UNESCO')}
-      <button class="row" data-home="help"><span class="grow"><span class="rname">Mode d’emploi</span><span class="rsub">Tout ce que fait l’app</span></span>${ICON.chevRow}</button>
-    </div><p class="section-f">${fr('L’app compte ses visites de façon anonyme.')}</p></div>`;
+    </div>`;
+// Pages rangées dans une rubrique de l’accueil : le bouton retour y ramène.
+const PARENT = {octave:'justesse', analyse:'justesse', anche:'fiches', souffle:'fiches', jeu:'fiches', noms:'fiches', reperes:'fiches', 'x-long':'exos', 'x-circ':'exos', 'x-vib':'exos', 'x-appo':'exos', 'x-mord':'exos', 'x-glis':'exos', 'x-son':'exos', 'x-haut':'exos', 'x-bas':'exos', 'x-demi':'exos'};
+// Dégradé du bois d’abricotier, partagé par l’accueil et l’onglet Doigtés.
+const woodDef = (id, vert) => `<linearGradient id="${id}" ${vert ? 'x1="0" y1="0" x2="0" y2="1"' : 'x1="0" y1="0" x2="1" y2="0"'}><stop offset="0" stop-color="#8a4a24"/><stop offset=".18" stop-color="#c98653"/><stop offset=".36" stop-color="#dc9f6b"/><stop offset=".62" stop-color="#a8602f"/><stop offset="1" stop-color="#5a2b12"/></linearGradient>`;
+function heroSVG(){
+  const hx = [150, 173, 196, 219, 247, 270, 293, 316], w = (a, y) => `<path d="M-90 ${y}${`q22.5 ${-a} 45 0t45 0`.repeat(6)}"/>`;
+  return `<svg viewBox="0 0 360 132" aria-hidden="true"><defs>${woodDef('hw', true)}
+    <linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b878"/><stop offset=".35" stop-color="#f3dca6"/><stop offset="1" stop-color="#a67c3c"/></linearGradient>
+    <linearGradient id="hm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="hs"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <mask id="hk"><rect width="360" height="132" fill="url(#hm)"/></mask></defs>
+    <g class="wave" mask="url(#hk)" fill="none" stroke-width="1.6" stroke-linecap="round">${w(46, 64)}${w(74, 64)}</g>
+    <ellipse cx="184" cy="106" rx="170" ry="9" fill="url(#hs)"/>
+    <path d="M9 47Q5 64 9 81L84 71V57Z" fill="url(#hr)"/><path d="M13 57L82 61M13 71L82 67" stroke="#8c6630" stroke-width=".7" opacity=".55"/>
+    <path d="M42 50.500L49 51.500V76.500L42 77.500Z" fill="#5a2b12"/><path d="M42 54.500L49 55.200V58L42 57.500Z" fill="#c98653"/>
+    <rect x="80" y="54" width="13" height="20" rx="2" fill="#7c1f1a"/><path d="M83.5 54v20M86.8 54v20M90 54v20" stroke="#4d0f0d" stroke-width=".8"/>
+    <rect x="91" y="42" width="28" height="44" rx="7" fill="url(#hw)"/>
+    <path d="M116 46H338Q349 46 349 57V71Q349 82 338 82H116Z" fill="url(#hw)"/>
+    <path d="M124 46v36M128 46v36M336 46v36" stroke="#4a210c" stroke-width="1" opacity=".45"/>
+    <path d="M132 51.500H332" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".22"/>
+    ${hx.map(x => `<ellipse cx="${x}" cy="62" rx="5.6" ry="6.3" fill="#2a1106"/><path d="M${x - 4.8} 65.200a5.6 6.3 0 0 0 9.6 0" fill="none" stroke="#efc197" stroke-width="1" opacity=".6"/>`).join('')}
+  </svg>`;
+}
+// Accueil : état du dam et du métronome.
+function renderHome(){
+  const h = $('#hero'); if (!h) return;
+  h.classList.toggle('on', !!Dam.on);
+  $('#hqDam').setAttribute('aria-pressed', String(!!Dam.on)); $('#hqMetro').setAttribute('aria-pressed', String(!!Metro.on));
+  $('#hStat').innerHTML = [Dam.on ? `<b>Dam ${noteHTML(Dam.midi)}</b> · ${hzTxt(damFreq(Dam.midi))}` : fr(`Touche le duduk pour lancer le dam ${noteTXT(P.sel)}`), Metro.on ? `<b>${P.bpm}</b> à la minute` : ''].filter(Boolean).join(' · ');
 }
 const card = (h, ...ps) => `<div class="section">${h ? `<div class="section-h">${h}</div>` : ''}<div class="card">${ps.map(x => `<p>${fr(x)}</p>`).join('')}</div></div>`;
 function analysisHTML(A){
@@ -4302,6 +4551,9 @@ const Lab = {
 };
 const labPage = id => ({t:LABS[id].t, h:() => `<p class="lead">${fr(LABS[id].lead)}</p><div class="player lab" id="labCard"></div>${card('Comment faire', ...LABS[id].how)}`});
 const GUIDE = {
+  seance:{t:'Séance du jour', h:seanceHTML},
+  justesse:{t:'Justesse', h:justesseHTML},
+  fiches:{t:'Fiches', h:fichesHTML},
   parcours:{t:'Parcours débutant', h:pathHTML},
   exos:{t:'Exercices au micro', h:labsHTML},
   tuner:{t:'Accordeur en direct', h:() => `<div class="card tuner" id="tunerCard">${tunerInner()}</div>
@@ -4354,21 +4606,22 @@ function renderGuide(){
   const v = $('#view-guide');
   if (ui.guide !== 'tuner' && Tuner.owner === 'page') Tuner.stop();
   if (Lab.on && ui.guide !== Lab.id) Lab.stop();
-  if (!ui.guide || !GUIDE[ui.guide]) { ui.guide = null; v.innerHTML = guideHomeHTML(); return; }
+  if (!ui.guide || !GUIDE[ui.guide]) { ui.guide = null; v.innerHTML = guideHomeHTML(); renderHome(); syncMini(); return; }
   v.innerHTML = `<h2 class="page-title">${GUIDE[ui.guide].t}</h2>` + GUIDE[ui.guide].h();
   if (ui.guide === 'octave') syncHold();
   if (ui.guide === 'tuner') tunerUpdate();
   if (LABS[ui.guide]) Lab.paint();
+  syncMini();
 }
 function openGuide(id, back){
   ui.guideFrom = back && !(back.tab === 'guide' && !back.guide) ? back : null; ui.guide = id;
-  if (ui.tab !== 'guide') go('guide'); else { renderNav(); renderGuide(); } $('#main').scrollTop = 0;
+  if (ui.tab !== 'guide') go('guide'); else { renderNav(); renderGuide(); } $('#main').scrollTop = 0; slide(1);
 }
 function closeGuide(home){
   if (Lead.holdTag === 'low' || Lead.holdTag === 'high') Lead.stop();
-  const b = home ? null : ui.guideFrom; ui.guideFrom = null; ui.guide = b && b.guide || null;
+  const b = home ? null : ui.guideFrom; ui.guideFrom = null; ui.guide = b ? b.guide || null : home ? null : PARENT[ui.guide] || null;
   if (b && b.tab !== 'guide') { go(b.tab); return; }
-  renderNav(); renderGuide(); $('#main').scrollTop = 0;
+  renderNav(); renderGuide(); $('#main').scrollTop = 0; slide(-1);
 }
 async function analyzeFile(file){
   if (ui.anaBusy || !file) return;
@@ -4387,7 +4640,7 @@ function routineGo(id){
   go('doigtes'); renderDrill();
   setTimeout(() => {
     const sec = $('#exSection'), mn = $('#main'); if (!sec) return;
-    const top = mn.scrollTop + sec.getBoundingClientRect().top - mn.getBoundingClientRect().top - 8;
+    const top = mn.scrollTop + sec.getBoundingClientRect().top - mn.getBoundingClientRect().top - $('#nav').offsetHeight;
     try { mn.scrollTo({top, behavior: reduced ? 'auto' : 'smooth'}); } catch (e) { mn.scrollTop = top; }
   }, 60);
 }
@@ -4396,7 +4649,9 @@ function routineGo(id){
 function sheetHead(title, right){ return `<div class="sheet-head"><span></span><span class="st" id="sheetTitle">${title}</span>${right || '<button class="text-btn bold" data-sheet="close">OK</button>'}</div>`; }
 function renderSheet(){
   const sh = $('#sheet');
-  if (ui.sheet === 'settings') sh.innerHTML = sheetHead('Réglages') + `<div class="sheet-body">${settingsHTML()}</div>`;
+  if (ui.sheet === 'key') sh.innerHTML = sheetHead('Mon duduk') + `<div class="sheet-body">${keysHTML()}<p class="section-f">${fr('La tonalité est souvent gravée sur le duduk. La plus courante est La. Toute l’app s’y adapte : dam, doigtés, partitions.')}</p></div>`;
+  else if (ui.sheet === 'add') sh.innerHTML = sheetHead('Ajouter une partition') + `<div class="sheet-body">${addHTML()}</div>`;
+  else if (ui.sheet === 'settings') sh.innerHTML = sheetHead('Réglages') + `<div class="sheet-body">${settingsHTML()}</div>`;
   else if (ui.sheet === 'sound') { sh.innerHTML = sheetHead('Son du dam') + `<div class="sheet-body">${soundHTML()}</div>`; renderRecs(); }
   else if (ui.sheet === 'help') sh.innerHTML = sheetHead('Mode d’emploi') + `<div class="sheet-body help">${helpHTML()}</div>`;
   else if (ui.sheet === 'spick') {
@@ -4420,7 +4675,7 @@ function keysHTML(){
   return `<div class="keys9" role="radiogroup" aria-label="Tonalité du duduk">${KEYS.map(x => `<button class="kb" role="radio" data-key="${x.id}" aria-checked="${x.id === k.id}"><b>${esc(keyLabel(x))}</b><span>${nameTXT(x.six - 3)} → ${nameTXT(x.six + 12)}</span></button>`).join('')}</div>`;
 }
 const namesSeg = () => `<div class="seg fit" role="radiogroup" aria-label="Noms des notes"><button role="radio" data-names="duduk" aria-checked="${isDuk()}">Duduk</button><button role="radio" data-names="piano" aria-checked="${!isDuk()}">Piano</button></div>`;
-const VERSION = '9.2';
+const VERSION = '10';
 const standalone = () => navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 function settingsHTML(){
   const k = key(), kp = P.keys;
@@ -4467,17 +4722,17 @@ function soundHTML(){
 function helpHTML(){
   const kp = P.keys;
   return [
-    ['Dam', 'Touche une note pour lancer le dam, retouche-la pour l’arrêter ; une autre note prend le relais sans coupure. Tuiles blanches : notes sans demi-trou. Grises : demi-trou ou note spéciale. Sous la grille, règle la justesse en cents et le volume de chaque note : c’est mémorisé pour chaque tonalité de duduk.'],
+    ['Dam', 'Touche une note pour lancer le dam, retouche-la pour l’arrêter ; une autre note prend le relais sans coupure. Tuiles claires : notes sans demi-trou. Tuiles en retrait : demi-trou ou note spéciale. Au-dessus de la grille, règle la justesse en cents et le volume de chaque note : c’est mémorisé pour chaque tonalité de duduk.'],
     ['Son du dam', 'Choisis le timbre, la douceur et le volume. Pour le son de ton propre duduk, enregistre tes notes de dam avec Dictaphone, 10 à 15 secondes chacune, et importe le fichier : l’app en fait une boucle sans couture et transpose pour les notes voisines.'],
     ['Noms des notes', `Par défaut, l’app parle duduk : la note porte le nom de son doigté. Six doigts + pouce = ${PC[P.notation][0]} sur tous les duduks ; sur un duduk en La, ce ${PC[P.notation][0]} sonne La au piano. Les morceaux suivent donc ton duduk si tu changes de tonalité.`],
-    ['Morceaux', 'La suite des notes du dam d’un morceau, silences compris, enchaînées avec Suivant pendant que tu joues. Un repère facultatif par note, comme Refrain, s’affiche au bon moment.'],
+    ['Morceaux', 'La suite des notes du dam d’un morceau, silences compris, enchaînées avec la flèche pendant que tu joues. Un repère facultatif par note, comme Refrain, s’affiche au bon moment.'],
     ['Pédale ou clavier', `Une pédale Bluetooth ou un clavier pilotent le morceau ouvert : ${keyName(kp.toggle)} lance ou arrête, ${keyName(kp.next)} passe à la note suivante, ${keyName(kp.prev)} revient à la précédente. Dans une partition, elles lancent ou arrêtent la lecture, passent la note et reviennent au début. Touche l’écran une fois pour que l’app reçoive les touches.`],
     ['Doigtés et exercices', 'Le tableau de ton duduk, demi-trous compris. Touche une colonne pour l’entendre, Tenir pour la garder. En dessous : les sons filés sur le dam, et la gamme dont le doigté défile avec le son.'],
-    ['Accueil', 'Suis le parcours débutant, fais les exercices de souffle, de vibrato et d’ornements, et retrouve ta pratique et les fiches. L’accordeur s’ouvre d’un toucher, en haut de chaque écran.'],
-    ['Écouter, Attente, En rythme', 'Trois façons d’ouvrir une partition. Écouter : l’app la joue, sans micro, pour l’apprendre à l’oreille. Attente : l’app attend chaque note. En rythme : la partition avance seule. Dans un morceau à deux voix, choisis Duduk 1, Duduk 2 ou les deux à l’écoute, avec une balance pour faire ressortir l’un ou l’autre, et la voix que tu joues dans les autres modes. Le dam du morceau et l’autre voix peuvent t’accompagner : mets un casque, sinon le micro les entend. Le volume du dam se règle sous les commandes, même pendant que ça joue. L’icône à côté des modes affiche la partition en pleine page.'],
-    ['Partitions et suivi en direct', 'Dans Morceaux, onglet Partitions : saisis une mélodie (touche les notes, colle-les en texte, ou importe un fichier MusicXML), puis choisis Attente, touche le bouton de lecture et joue à ton rythme. L’app attend chaque note, la mesure au micro, la colore en vert, orange ou rouge selon la justesse, passe à la suivante et te fait un bilan à la fin. Pour une partition papier, passe par une app de scan ou MuseScore, puis importe le MusicXML.'],
+    ['Accueil', 'Touche le duduk pour lancer ou couper le dam, et le titre pour changer de tonalité. Suis le parcours débutant, fais les exercices de souffle, de vibrato et d’ornements, et retrouve ta pratique et les fiches. L’accordeur s’ouvre d’un toucher, en haut de chaque écran.'],
+    ['Écouter, Attente, En rythme', 'Trois façons d’ouvrir une partition. Écouter : l’app la joue, sans micro, pour l’apprendre à l’oreille. Attente : l’app attend chaque note. En rythme : la partition avance seule. Dans un morceau à deux voix, choisis Duduk 1, Duduk 2 ou les deux à l’écoute, avec une balance pour faire ressortir l’un ou l’autre, et la voix que tu joues dans les autres modes. Le dam du morceau et l’autre voix peuvent t’accompagner : mets un casque, sinon le micro les entend. Le volume du dam se règle sous les commandes, même pendant que ça joue. L’icône à côté des modes affiche la partition en pleine page. Le reste est sous la carte : tempo, vitesse, passage à répéter, puis Réglages.'],
+    ['Partitions et suivi en direct', 'Dans Morceaux, onglet Partitions, touche Ajouter une partition : saisis une mélodie (touche les notes, colle-les en texte, ou importe un fichier MusicXML), puis choisis Attente, touche le bouton de lecture et joue à ton rythme. L’app attend chaque note, la mesure au micro, la colore en vert, orange ou rouge selon la justesse, passe à la suivante et te fait un bilan à la fin. Pour une partition papier, passe par une app de scan ou MuseScore, puis importe le MusicXML.'],
     ['Rythme', 'Un métronome qui connaît les mesures impaires et les danses arméniennes, en clic ou au dhol. Il tourne en même temps que le dam.'],
-    ['Guide', 'Dans l’accueil : ton temps de pratique, une séance du jour à cocher, l’analyse de justesse d’un enregistrement, et des fiches courtes sur l’anche, le souffle et l’embouchure.'],
+    ['Guide', 'Depuis l’accueil : la séance du jour à cocher, l’analyse de justesse d’un enregistrement, des fiches courtes sur l’anche, le souffle et l’embouchure, et ton temps de pratique.'],
     ['Pas de son ?', 'Vérifie que le téléphone n’est pas en mode silencieux et que le volume est monté.']
   ].map(([t, d]) => `<div class="section"><div class="section-h">${t}</div><div class="card"><p>${fr(d)}</p></div></div>`).join('');
 }
@@ -4504,6 +4759,12 @@ function confirmBox(title, msg, onYes, yesLabel, noLabel, onNo){
 }
 function closeDlg(){ $('#dialogWrap').hidden = true; dlgYes = dlgNo = null; }
 
+// Passage d’un écran à l’autre : l’écran arrive du côté où l’on va.
+function slide(dir){
+  const v = $('#view-' + ui.tab); if (reduced || !v || !v.animate) return;
+  v.animate(ui.scoreId ? [{opacity:0}, {opacity:1}] : [{transform:`translateX(${dir * 36}px)`, opacity:0}, {transform:'none', opacity:1}], {duration:320, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+
 /* ---------- Navigation ---------- */
 const TABS = ['guide', 'dam', 'morceaux', 'doigtes', 'rythme'];
 function showTab(t){
@@ -4521,7 +4782,7 @@ function showTab(t){
   else if (Tuner.owner === 'page') Tuner.stop();
   if (t !== 'morceaux' && Follow.on) Follow.stop();
   if (t !== 'morceaux' && (Rhy.on || Rhy.cal)) Rhy.stop(true);
-  renderNav();
+  renderNav(); syncMini();
 }
 function go(t){ showTab(t); try { if (location.hash.slice(1) !== t) location.hash = t; } catch (e) {} }
 function route(){ showTab(location.hash.slice(1)); }
@@ -4529,13 +4790,13 @@ function openSong(id){
   const s = songById(id); if (!s) return;
   ui.songId = id; ui.editing = false; Player.arm(s);
   if (ui.tab !== 'morceaux') go('morceaux'); else { renderNav(); renderSongs(); }
-  $('#main').scrollTop = 0;
+  $('#main').scrollTop = 0; slide(1);
 }
 function closeSong(){
   if (ui.editing) finishEdit();
   ui.songId = null; ui.editing = false;
   if (!Player.on) Player.song = null;
-  renderNav(); renderSongs(); $('#main').scrollTop = 0;
+  renderNav(); renderSongs(); $('#main').scrollTop = 0; slide(-1);
 }
 function startEdit(){
   let s = songById(ui.songId); if (!s) return;
@@ -4630,7 +4891,7 @@ function bind(){
   $('#nav').addEventListener('click', e => {
     const b = e.target.closest('[data-nav]'); if (!b) return;
     const a = b.dataset.nav;
-    if (a === 'settings' || a === 'key') openSheet('settings');
+    if (a === 'settings' || a === 'key') openSheet(a);
     else if (a === 'tuner') openGuide('tuner', {tab:ui.tab});
     else if (a === 'back') closeSong();
     else if (a === 'sback') closeScore();
@@ -4651,6 +4912,7 @@ function bind(){
     if (wasSel !== m) Store.save('prefs');
     renderGridActive(); renderNoteCard();
   });
+  $('#selPlay').addEventListener('click', () => toggleDam());
   const nudge = d => { const m = P.sel; setNote(m, {c:noteCfg(m).c + d}); if (Dam.on && Dam.midi === m) Dam.retune(); renderDam(); renderPlaying(); };
   $('#adjDown').addEventListener('click', () => nudge(-2));
   $('#adjUp').addEventListener('click', () => nudge(2));
@@ -4665,9 +4927,9 @@ function bind(){
   $('#selReset').addEventListener('click', () => { putNote(P.sel, {c:0, vol:50}); Store.save('prefs'); if (Dam.on && Dam.midi === P.sel) Dam.retune(); renderDam(); renderPlaying(); });
   $('#soundRow').addEventListener('click', () => openSheet('sound'));
   $('#recFile').addEventListener('change', e => { const f = Array.from(e.target.files || []); e.target.value = ''; importRecs(f); });
-  $('#photoFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) Scan.run(f); });
+  $('#photoFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (ui.sheet === 'add') closeSheet(); if (f) Scan.run(f); });
   Scan.check();
-  $('#mxlFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importScoreFile(f); });
+  $('#mxlFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (ui.sheet === 'add') closeSheet(); if (f) importScoreFile(f); });
   $('#bakFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) Backup.importFile(f); });
   window.addEventListener('pagehide', () => { if (Practice.unsaved) Practice.flush(); Store.flushNow(); });
   $('#anaFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; analyzeFile(f); });
@@ -4728,6 +4990,7 @@ function bind(){
     if (e.target.dataset.grp == null) return;
     const s = currentScore(); if (s) { s.grp = +e.target.value; if (!presetOf(s.id)) touch(s); Store.save('songs'); renderScore(); }
   });
+  $('#view-morceaux').addEventListener('toggle', e => { if (e.target.classList.contains('more')) ui.more = e.target.open; }, true);
   $('#miniInfo').addEventListener('click', () => {
     if (Drill.on) { ui.ex = 'drill'; routineGo('files'); }
     else if (Player.on && Player.song) openSong(Player.song.id);
@@ -4789,7 +5052,7 @@ function bind(){
   // Accueil et guide
   $('#view-guide').addEventListener('click', e => {
     const hm = e.target.closest('[data-home]');
-    if (hm) { const a = hm.dataset.home; if (a === 'help') openSheet('help'); else { if (ui.scoreId) closeScore(); if (ui.songId) closeSong(); ui.mtab = 'scores'; go('morceaux'); } return; }
+    if (hm) { const a = hm.dataset.home; if (a === 'help') openSheet('help'); else if (a === 'dam') toggleDam(); else if (a === 'metro') { if (Metro.on) Metro.stop(); else Metro.start(); } else { if (ui.scoreId) closeScore(); if (ui.songId) closeSong(); ui.mtab = 'scores'; go('morceaux'); } return; }
     const pd = e.target.closest('[data-pathchk]'); if (pd) { const id = pd.dataset.pathchk; if (P.path.includes(id)) { P.path = P.path.filter(x => x !== id); Store.save('prefs'); } else pathDone(id, true); renderGuide(); return; }
     const pt = e.target.closest('[data-path]'); if (pt) { pathGo(pt.dataset.path); return; }
     const lb = e.target.closest('[data-lab]'); if (lb) { if (lb.dataset.lab === 'toggle') { if (Lab.on) Lab.stop(); else Lab.start(ui.guide); } else Lab.model(ui.guide); return; }
@@ -4810,6 +5073,8 @@ function bind(){
   $('#sheetWrap').addEventListener('click', e => {
     if (e.target.id === 'sheetWrap') { closeSheet(); return; }
     if (e.target.closest('[data-sheet="close"]')) { closeSheet(); return; }
+    if (e.target.closest('[data-add]')) { closeSheet(); newScore(); return; }
+    const src = e.target.closest('[data-ssrc]'); if (src) { P.scoreSrc = src.dataset.ssrc; Store.save('prefs'); renderSheet(); return; }
     const tb = e.target.closest('[data-tb]'); if (tb) { selectTimbre(tb.dataset.tb); return; }
     const pl = e.target.closest('[data-recplay]');
     if (pl) {
@@ -4874,6 +5139,18 @@ function bind(){
     Store.save('prefs'); renderAll(); renderSheet();
   });
   const sw = $('#sheetWrap');
+  let drag = null;
+  sw.addEventListener('pointerdown', e => { if (e.target.closest('.sheet-head') && !e.target.closest('button')) { drag = {y:e.clientY, d:0, t:performance.now()}; try { $('#sheet').setPointerCapture(e.pointerId); } catch (x) {} } });
+  sw.addEventListener('pointermove', e => { if (!drag) return; drag.d = Math.max(0, e.clientY - drag.y); $('#sheet').style.transform = `translateY(${drag.d}px)`; });
+  const drop = e => {
+    if (!drag) return;
+    const sh = $('#sheet'), D = drag, out = e.type === 'pointerup' && (D.d > 120 || (D.d > 30 && D.d / (performance.now() - D.t) > .5)); drag = null;
+    sh.style.transform = '';
+    if (!sh.animate || reduced) { if (out) closeSheet(); return; }
+    const an = sh.animate([{transform:`translateY(${D.d}px)`}, {transform:out ? 'translateY(100%)' : 'none'}], {duration:220, easing:'ease-out'});
+    if (out) an.onfinish = closeSheet;
+  };
+  sw.addEventListener('pointerup', drop); sw.addEventListener('pointercancel', drop);
   sw.addEventListener('input', e => {
     const t = e.target;
     if (t.id === 'damSoft') { P.soft = +t.value; setP(t); $('#damSoftOut').textContent = `${P.soft}${NB}%`; Dam.softness(); }
