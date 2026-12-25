@@ -538,8 +538,13 @@ label.row{cursor:pointer}
 .mode-row .mode-seg{margin:0;flex:1;min-width:0}
 .stand-btn{width:44px;height:44px;color:var(--accent)}
 .stand-btn svg{width:21px;height:21px}
+.voice-row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px;margin-top:-6px}
+.voice-row.solo{grid-template-columns:1fr}
+.voice-row > span{font-size:14px;color:var(--muted)}
+.voice-row p{grid-column:1 / -1;font-size:13px;line-height:1.4;color:var(--muted)}
+.voice-row .seg button{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .app.stand{max-width:none}
-.app.stand .nav,.app.stand .tabbar,.app.stand .mini,.app.stand .song-title,.app.stand #view-morceaux > .section{display:none}
+.app.stand .nav,.app.stand .tabbar,.app.stand .mini,.app.stand .song-title,.app.stand .voice-row,.app.stand #view-morceaux > .section{display:none}
 .app.stand main{overflow:hidden;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .app.stand #view-morceaux{height:100%;gap:8px;animation:none}
 .app.stand .mode-row{margin:0;flex:none}
@@ -1638,16 +1643,17 @@ const AE = {
     return (this.curves[k] = c);
   },
   // Boucle de 3 s, une par ton : chaque harmonique bouge un peu pour son compte, comme avec une vraie anche.
-  reedBuf(z){
-    const id = 'reed' + z; if (this.waves[id]) return this.waves[id];
+  // alt : un deuxième instrument, au grain un peu plus sombre, pour qu'on entende bien deux duduks.
+  reedBuf(z, alt){
+    const id = 'reed' + z + (alt ? 'b' : ''); if (this.waves[id]) return this.waves[id];
     const sr = 32000, len = sr * 3, d = new Float32Array(len), f0 = Math.round(mtof(z) * 3) / 3, B = 100, nb = len / B;
     let k = 0; while (k < REED.length - 2 && z > REED[k + 1][0]) k++;
     const [m0, a0] = REED[k], [m1, a1] = REED[k + 1], u = clamp((z - m0) / (m1 - m0), 0, 1);
-    let seed = z * 7919; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let seed = z * 7919 + (alt ? 104729 : 0); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const drift = (sd, top) => { const w = [], n = 9; for (let i = 0; i < n; i++) w.push([1 + Math.floor(rnd() * top), rnd() * 6.283]); return j => { let q = 0; for (const [c, p] of w) q += Math.sin(6.283185307 * c * j / nb + p); return q * sd * Math.sqrt(2 / n); }; };
     const jit = drift(.05, 14), all = drift(.5, 10);
     for (let h = 1; h <= 20 && h * f0 < 9000; h++) {
-      const db = a0[h - 1] + (a1[h - 1] - a0[h - 1]) * u, own = drift(h < 5 ? .9 : 2, 20), ph0 = rnd() * 6.283, w = 6.283185307 * h * f0 / sr, g = [], pj = [];
+      const db = a0[h - 1] + (a1[h - 1] - a0[h - 1]) * u + (alt ? (h % 2 ? -.35 : -.05) * Math.min(h - 1, 12) : 0), own = drift(h < 5 ? .9 : 2, 20), ph0 = rnd() * 6.283, w = 6.283185307 * h * f0 / sr, g = [], pj = [];
       for (let j = 0; j <= nb; j++) { g.push(Math.pow(10, (db + own(j % nb) + all(j % nb)) / 20)); pj.push(jit(j % nb) * h); }
       for (let j = 0; j < nb; j++) {
         const p = ph0 + w * j * B + pj[j], dp = w + (pj[j + 1] - pj[j]) / B, dg = (g[j + 1] - g[j]) / B, C = Math.cos(dp), S = Math.sin(dp); let gg = g[j], x = Math.cos(p), y = Math.sin(p);
@@ -1665,12 +1671,12 @@ const AE = {
   },
   reedZone(f){ return clamp(Math.round((69 + 12 * Math.log2(f / 440)) / 2) * 2, 40, 90); },
   // Un souffle continu : la hauteur change, le timbre suit d'une boucle à l'autre, l'air ne s'arrête pas.
-  reed(freq, t0){
+  reed(freq, t0, alt){
     const ctx = this.ctx, out = ctx.createBiquadFilter(), detune = ctx.createGain(), parts = {}; let cur = this.reedZone(freq), now = freq, end = 0;
     out.type = 'highshelf'; out.frequency.value = 850; out.gain.value = 0; detune.gain.value = CT;
     const part = (z, t, f) => {
       if (parts[z]) return parts[z];
-      const src = ctx.createBufferSource(), g = ctx.createGain(), b = this.reedBuf(z); g.gain.value = 0; src.buffer = b; src.loop = true;
+      const src = ctx.createBufferSource(), g = ctx.createGain(), b = this.reedBuf(z, alt); g.gain.value = 0; src.buffer = b; src.loop = true;
       t = Math.max(ctx.currentTime, t); src.playbackRate.setValueAtTime(f / b.f0, t); g.gain.setValueAtTime(0, t);
       detune.connect(src.playbackRate); src.connect(g); g.connect(out); src.start(t, (z * .37) % 2.5); if (end) src.stop(end);
       return (parts[z] = {src, g, f0:b.f0});
@@ -2599,6 +2605,17 @@ function matesOf(s){
   return SCORES.filter(x => x.id !== s.id && x.notes.length && (s.ens ? x.ens === s.ens : !x.ens && x.name.includes(' · ') && base(x) === base(s) && Math.abs(metrics(x).end - end) < 0.01));
 }
 const voiceName = s => (s.name.split(' · ')[1] || s.name).replace(/ \(.*\)$/, '');
+// Les voix d'un même morceau, toujours dans le même ordre : Duduk 1, Duduk 2…
+const voicesOf = s => [s].concat(matesOf(s)).sort((a, b) => a.name.localeCompare(b.name, 'fr', {numeric:true}));
+const isAlt = s => voicesOf(s).indexOf(s) % 2 === 1;
+// Début à l'unisson : renvoie l'endroit où les voix se séparent, ou '' si elles diffèrent d'emblée.
+function unisonTxt(s){
+  const [a, b] = voicesOf(s); if (!b) return '';
+  let i = 0; while (i < a.notes.length && i < b.notes.length && a.notes[i].w === b.notes[i].w && (a.notes[i].d || 1) === (b.notes[i].d || 1)) i++;
+  if (i < 4) return '';
+  const n = a.notes[i]; if (!n) return 'Ici, les deux voix jouent les mêmes notes du début à la fin.';
+  return `Au début, les deux voix jouent les mêmes notes, c’est écrit ainsi. Elles se séparent ${n.sec ? `au repère ${n.sec}` : `à la note ${i + 1}`}.`;
+}
 const damOf = s => s && typeof s.dam === 'number' && s.dam >= SCORE_LO && s.dam <= SCORE_HI ? s.dam : null;
 // Hauteur attendue d'une note : tempérament du piano, ou intervalles purs au-dessus du dam (écarts en cents avec le piano).
 const PURE = [0, 12, 4, 16, -14, -2, -10, 2, 14, -16, -4, -12];
@@ -3128,7 +3145,7 @@ function renderScore(){
   const idx = Math.min(F.idx, n - 1), cur = s.notes[idx], hasD = s.notes.some(x => x.d != null), tp = tempoOn(s);
   const marks = F.rhythmMarks();
   v.innerHTML = `<h2 class="song-title">${esc(s.name || 'Sans titre')}</h2>
-    ${modeSegHTML()}
+    ${modeSegHTML()}${voiceSegHTML(s)}
     <div class="staff-wrap${pageMode() ? ' page' : ''}" id="staffWrap">${staffHTML(s, F.res, F.done ? -1 : idx, marks)}</div>
     <div class="player follow">
       <div class="step" id="fwStep">${F.done ? 'Terminé' : `Note ${idx + 1} sur ${n}`}${F.on ? ' · j’écoute' : ''}</div>
@@ -3368,7 +3385,7 @@ const Band = {
     this.stop();
     if (!voices.length) return;
     const ctx = AE.ctx; this.out = ctx.createGain(); this.out.gain.value = 1; this.out.connect(AE.bus);
-    this.evs = voices.flatMap(v => this.phrases(v.s, v.gain, v.pan, from, from + len)).sort((x, y) => x.notes[0].a - y.notes[0].a);
+    this.evs = voices.flatMap(v => this.phrases(v.s, v.gain, v.pan, from, from + len).map(e => Object.assign(e, {alt:!!v.alt}))).sort((x, y) => x.notes[0].a - y.notes[0].a);
     Object.assign(this, {k:0, pass:0, from, len, at, beat, loop}); this.fill();
   },
   fill(){
@@ -3381,18 +3398,19 @@ const Band = {
       this.sing(e, tt); this.k++;
     }
   },
-  sing(e, tt){
-    const ctx = AE.ctx, N = e.notes, last = N[N.length - 1], dl = tt(last.b) - tt(last.a);
+  sing(e, tt0){
+    const tt = e.alt ? p => tt0(p) + .014 : tt0, ctx = AE.ctx, // deux joueurs n'attaquent jamais à la même milliseconde
+      N = e.notes, last = N[N.length - 1], dl = tt(last.b) - tt(last.a);
     const t0 = Math.max(ctx.currentTime + .01, tt(N[0].a)), t1 = tt(last.b) - (last.v ? Math.min(.22, dl * .2) : Math.min(.03, dl * .1));
     if (t1 - t0 < .03) return;
     const R = Lead.recFor(N[0].f), nodes = [], env = ctx.createGain(), k = R ? 2.8 : 1, g = env.gain;
     let src, sh = null, vib = null;
     if (R) { src = ctx.createBufferSource(); src.buffer = Recs.buffer(R); src.loop = true; src.connect(env); src.playbackRate.setValueAtTime(N[0].f / R.f0, t0); }
     else {
-      src = AE.reed(N[0].f, t0); src.out.connect(env); sh = src.out.gain; sh.setValueAtTime(-15, t0);
+      src = AE.reed(N[0].f, t0, e.alt); src.out.connect(env); sh = src.out.gain; sh.setValueAtTime(-15, t0);
       src.frequency.setValueAtTime(N[0].f * (1 - 22 * CT), t0); src.to(N[0].f, t0 + .01, .035);
       const lfo = ctx.createOscillator(), am = ctx.createGain(); vib = ctx.createGain(); vib.gain.setValueAtTime(0, t0);
-      lfo.frequency.value = 5.6; lfo.connect(vib); vib.connect(src.detune); am.gain.value = .005 * N[0].g; vib.connect(am); am.connect(g); nodes.push(lfo);
+      lfo.frequency.value = e.alt ? 5.1 : 5.6; lfo.connect(vib); vib.connect(src.detune); am.gain.value = .005 * N[0].g; vib.connect(am); am.connect(g); nodes.push(lfo);
       const ns = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain(); ns.buffer = AE.noise; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = .6;
       ng.gain.setValueAtTime(.06, t0); ng.gain.setTargetAtTime(.004, t0 + .06, .08); ns.connect(bp); bp.connect(ng); ng.connect(env); nodes.push(ns);
     }
@@ -3442,9 +3460,8 @@ function accHTML(s){
   return `<div class="section"><div class="section-h">${hear ? 'Ce que tu entends' : 'Accompagnement'}</div><div class="list">
       ${own ? `<label class="row"><span class="grow">Dam du morceau</span><select class="menu" data-sdam aria-label="Note du dam"${dis}><option value="">Aucun</option>${names.map(w => `<option value="${w}"${w === d ? ' selected' : ''}>${esc(scoreLabel(w))}</option>`).join('')}</select></label>` : ''}
       ${d != null ? `<div class="row"><span class="grow">${own ? 'Jouer le dam' : `Jouer le dam (${esc(scoreLabel(d))})`}</span>${sw('dam', P.accDam, 'Jouer le dam')}</div>` : ''}
-      ${M.length && hear ? `<div class="row"><span class="grow">Voix</span><div class="seg fit" role="radiogroup" aria-label="Voix à écouter"><button role="radio" data-hear="0" aria-checked="${!P.hearAll}"${dis}>${esc(voiceName(s))}</button><button role="radio" data-hear="1" aria-checked="${P.hearAll}"${dis}>${M.length > 1 ? 'Toutes' : 'Les deux'}</button></div></div>` : ''}
       ${M.length && play ? `<div class="row"><span class="grow">${esc(M.map(voiceName).join(', '))} joué par l’app</span>${sw('voice', P.accVoice, 'Autre voix jouée par l’app')}</div>` : ''}
-      ${M.length && (play && P.accVoice || hear && P.hearAll) ? `<div class="row slider-row"><span>${hear ? 'Autre voix' : 'Volume'}</span><input type="range" id="voiceVol" min="0" max="100" value="${Math.round(P.voiceVol * 100)}" style="--p:${Math.round(P.voiceVol * 100)}%" aria-label="Volume de l’autre voix"${dis}><span class="val" id="voiceVolOut">${Math.round(P.voiceVol * 100)}${NB}%</span></div>` : ''}
+      ${M.length && play && P.accVoice ? `<div class="row slider-row"><span>Volume</span><input type="range" id="voiceVol" min="0" max="100" value="${Math.round(P.voiceVol * 100)}" style="--p:${Math.round(P.voiceVol * 100)}%" aria-label="Volume de l’autre voix"${dis}><span class="val" id="voiceVolOut">${Math.round(P.voiceVol * 100)}${NB}%</span></div>` : ''}
     </div></div>
     <div class="section"><div class="section-h">Justesse</div><div class="list">
       ${hear ? '' : `<div class="row wrap"><span class="grow">Niveau</span><div class="seg fit" role="radiogroup" aria-label="Niveau">${Object.keys(LEVELS).map(k => `<button role="radio" data-level="${k}" aria-checked="${P.level === k}"${dis}>${LEVELS[k].n}</button>`).join('')}</div></div>`}
@@ -3452,11 +3469,15 @@ function accHTML(s){
     </div><p class="section-f">${fr(`${hear ? '' : `${LEVELS[P.level].n} : juste à ${tol()[0]} cents près. `}Piano : les notes d’un accordeur. Dam : les intervalles purs, ceux qui se fondent dans le dam${d == null ? ' ; choisis d’abord le dam du morceau' : ''}. Pour débuter, garde Piano ; passe à Dam quand tu joues avec le bourdon.`)}</p></div>`;
 }
 function accClick(e){
-  const b = e.target.closest('[data-acc],[data-hear],[data-level],[data-tref],[data-stand]'); if (!b || b.disabled) return false;
+  const b = e.target.closest('[data-acc],[data-hear],[data-voice],[data-level],[data-tref],[data-stand]'); if (!b || b.disabled) return false;
   const D = b.dataset;
   if (D.stand != null) { setStand(!ui.stand); return true; }
   if (D.acc === 'dam') P.accDam = !P.accDam; else if (D.acc === 'voice') P.accVoice = !P.accVoice;
-  else if (D.hear != null) P.hearAll = D.hear === '1';
+  else if (D.hear != null) P.hearAll = true;
+  else if (D.voice) {
+    if (P.scoreView === 'hear') P.hearAll = false;
+    if (D.voice !== ui.scoreId) { Store.save('prefs'); const y = $('#main').scrollTop; openScore(D.voice); $('#main').scrollTop = y; return true; }
+  }
   else if (D.level) P.level = D.level; else if (D.tref) P.tuneRef = D.tref;
   Store.save('prefs'); const y = $('#main').scrollTop; renderScore(); $('#main').scrollTop = y;
   return true;
@@ -3495,7 +3516,7 @@ const Rhy = {
     const hear = this.hear = P.scoreView === 'hear';
     if (hear) { if (Tuner.on) Tuner.stop(); if (!AE.unlock()) { toast('Le son n’est pas disponible dans ce navigateur.'); return; } Lead.stop(true); }
     else { const ok = await Tuner.start('score'); if (!ok) { renderScore(); return; } }
-    if (hear || P.accVoice) [s].concat(matesOf(s)).forEach(m => m.notes.forEach(x => AE.reedBuf(AE.reedZone(scTarget(m, x.w))))); // sons prêts avant le départ
+    if (hear || P.accVoice) voicesOf(s).filter(m => m === s ? hear : hear ? P.hearAll : P.accVoice).forEach(m => m.notes.forEach(x => AE.reedBuf(AE.reedZone(scTarget(m, x.w)), isAlt(m)))); // sons prêts avant le départ
     const n = s.notes.length, lay = this.lay = metrics(s);
     this.a = this.loop ? this.loop.a : clamp(this.from, 0, n - 1); this.b = this.loop ? this.loop.b : n - 1;
     this.p0 = this.a === 0 && !this.loop ? 0 : lay.on[this.a];
@@ -3507,8 +3528,10 @@ const Rhy = {
     this.on = true; this.t0w = Date.now(); this.ci = -1;
     scoreDam(s, true);
     const mates = matesOf(s), vg = .28 * Math.pow(P.voiceVol, 1.4), V = [];
-    if (hear) V.push({s, gain:.28, pan:mates.length && P.hearAll ? -.25 : 0});
-    if (hear ? P.hearAll : P.accVoice) mates.forEach(m => V.push({s:m, gain:vg, pan:hear ? .25 : 0}));
+    // À l'écoute, les deux duduks à égalité, le 1 à gauche et le 2 à droite, quelle que soit la partie ouverte.
+    const all = voicesOf(s), side = m => all.length > 1 ? -.5 + all.indexOf(m) / (all.length - 1) : 0, both = mates.length && P.hearAll;
+    if (hear) V.push({s, gain:both ? .24 : .28, pan:both ? side(s) : 0, alt:isAlt(s)});
+    if (hear ? P.hearAll : P.accVoice) mates.forEach(m => V.push({s:m, gain:hear ? .24 : vg, pan:hear ? side(m) : 0, alt:isAlt(m)}));
     Band.start(V, this.p0, this.Lb, this.T0, this.beat, !!this.loop);
     clearInterval(this.timer); this.timer = setInterval(() => this.schedule(), 25); this.schedule();
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.frame());
@@ -3724,7 +3747,7 @@ function renderRhy(v, s){
   const loopTxt = R.pick === 1 ? 'Touche la 1re note' : R.pick === 2 ? 'Touche la dernière note' : R.loop ? `Notes ${R.loop.a + 1} à ${R.loop.b + 1}` : 'Toute la partition';
   const startTxt = R.loop ? `le passage (notes ${R.loop.a + 1} à ${R.loop.b + 1})` : R.from ? `la note ${R.from + 1}` : 'le début';
   v.innerHTML = `<h2 class="song-title">${esc(s.name || 'Sans titre')}</h2>
-    ${modeSegHTML()}
+    ${modeSegHTML()}${voiceSegHTML(s)}
     <div class="staff-wrap${R.pick ? ' picking' : ''}${pageMode() ? ' page' : ''}" id="staffWrap">${rhyStaff(s)}</div>
     <div class="player follow rhy">
       ${R.cal ? `<div class="step">Calibrage</div><div class="big count">♪</div><div class="fw-msg">${esc(fr('Joue une note brève sur chacun des 8 clics, n’importe laquelle. L’app mesure le décalage de ton micro.'))}</div>`
@@ -3756,6 +3779,11 @@ function renderRhy(v, s){
   const wrap = $('#staffWrap'), i0 = R.loop ? R.loop.a : R.from;
   if (wrap && !R.on) focusStaff(s, i0, .35);
   else if (wrap && R.ci >= 0) focusStaff(s, R.ci, .35);
+}
+function voiceSegHTML(s){
+  const V = voicesOf(s); if (V.length < 2) return '';
+  const hear = P.scoreView === 'hear', dis = Rhy.on || Follow.on ? ' disabled' : '', all = hear && P.hearAll;
+  return `<div class="voice-row${hear ? ' solo' : ''}">${hear ? '' : '<span>Tu joues</span>'}<div class="seg" role="radiogroup" aria-label="${hear ? 'Voix à écouter' : 'Voix que tu joues'}">${V.map(x => `<button role="radio" data-voice="${esc(x.id)}" aria-checked="${!all && x.id === s.id}"${dis}>${esc(voiceName(x))}</button>`).join('')}${hear ? `<button role="radio" data-hear="1" aria-checked="${P.hearAll}"${dis}>${V.length > 2 ? 'Toutes' : 'Les deux'}</button>` : ''}</div>${all && unisonTxt(s) ? `<p>${esc(fr(unisonTxt(s)))}</p>` : ''}</div>`;
 }
 function modeSegHTML(){
   const m = (v, t) => `<button role="radio" data-sview="${v}" aria-checked="${P.scoreView === v}">${t}</button>`;
@@ -4418,7 +4446,7 @@ function helpHTML(){
     ['Pédale ou clavier', `Une pédale Bluetooth ou un clavier pilotent le morceau ouvert : ${keyName(kp.toggle)} lance ou arrête, ${keyName(kp.next)} passe à la note suivante, ${keyName(kp.prev)} revient à la précédente. Dans une partition, elles lancent ou arrêtent la lecture, passent la note et reviennent au début. Touche l’écran une fois pour que l’app reçoive les touches.`],
     ['Doigtés et exercices', 'Le tableau de ton duduk, demi-trous compris. Touche une colonne pour l’entendre, Tenir pour la garder. En dessous : les sons filés sur le dam, et la gamme dont le doigté défile avec le son.'],
     ['Accueil', 'Suis le parcours débutant, fais les exercices de souffle, de vibrato et d’ornements, et retrouve ta pratique et les fiches. L’accordeur s’ouvre d’un toucher, en haut de chaque écran.'],
-    ['Écouter, Attente, En rythme', 'Trois façons d’ouvrir une partition. Écouter : l’app la joue, sans micro, pour l’apprendre à l’oreille. Attente : l’app attend chaque note. En rythme : la partition avance seule. Le dam du morceau et l’autre voix peuvent t’accompagner : mets un casque, sinon le micro les entend. L’icône à côté des modes affiche la partition en pleine page.'],
+    ['Écouter, Attente, En rythme', 'Trois façons d’ouvrir une partition. Écouter : l’app la joue, sans micro, pour l’apprendre à l’oreille. Attente : l’app attend chaque note. En rythme : la partition avance seule. Dans un morceau à deux voix, choisis Duduk 1, Duduk 2 ou les deux à l’écoute, et la voix que tu joues dans les autres modes. Le dam du morceau et l’autre voix peuvent t’accompagner : mets un casque, sinon le micro les entend. L’icône à côté des modes affiche la partition en pleine page.'],
     ['Partitions et suivi en direct', 'Dans Morceaux, onglet Partitions : saisis une mélodie (touche les notes, colle-les en texte, ou importe un fichier MusicXML), puis choisis Attente, touche le bouton de lecture et joue à ton rythme. L’app attend chaque note, la mesure au micro, la colore en vert, orange ou rouge selon la justesse, passe à la suivante et te fait un bilan à la fin. Pour une partition papier, passe par une app de scan ou MuseScore, puis importe le MusicXML.'],
     ['Rythme', 'Un métronome qui connaît les mesures impaires et les danses arméniennes, en clic ou au dhol. Il tourne en même temps que le dam.'],
     ['Guide', 'Dans l’accueil : ton temps de pratique, une séance du jour à cocher, l’analyse de justesse d’un enregistrement, et des fiches courtes sur l’anche, le souffle et l’embouchure.'],
@@ -4868,7 +4896,7 @@ function start(data){
   if (migrateSongs() | seedScores()) Store.save('songs');
   bind(); renderAll(); route();
   try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({off:ui.off, set:ui.set, mode:ui.mode, tonic:ui.tonic, sBpm:ui.sBpm, ex:ui.ex, guide:ui.guide})); } catch (e) {}
-  if (/[?&]test\b/.test(location.search)) window.__duduk = {Band, Lab, LABS, PATH, LESSONS, matesOf, scTarget, damOf, staffSystems, metrics, pulses, figure, staffSVG, seedScores, Undo, Follow, Rhy, AE, toConcert, parseNoteText, parseMusicXML, unzipXML, get SCORES(){ return SCORES; }, P, Recs, Dam, Drill, Practice, Lead, ui, Tuner, DSP, Store, Backup, Metro, Scale, mergeSongs, mergePrefs, cleanPrefs, needWake, get wakeLock(){ return wakeLock; }, get SONG_DEL(){ return SONG_DEL; }, analyzeAudio, analyzeIntonation, summarizeIntonation, bakeLoop, importRecs, get SONGS(){ return SONGS; }, noteTXT, gridNotes, todayDone, dayKey};
+  if (/[?&]test\b/.test(location.search)) window.__duduk = {voicesOf, unisonTxt, Band, Lab, LABS, PATH, LESSONS, matesOf, scTarget, damOf, staffSystems, metrics, pulses, figure, staffSVG, seedScores, Undo, Follow, Rhy, AE, toConcert, parseNoteText, parseMusicXML, unzipXML, get SCORES(){ return SCORES; }, P, Recs, Dam, Drill, Practice, Lead, ui, Tuner, DSP, Store, Backup, Metro, Scale, mergeSongs, mergePrefs, cleanPrefs, needWake, get wakeLock(){ return wakeLock; }, get SONG_DEL(){ return SONG_DEL; }, analyzeAudio, analyzeIntonation, summarizeIntonation, bakeLoop, importRecs, get SONGS(){ return SONGS; }, noteTXT, gridNotes, todayDone, dayKey};
   Store.init();
   Recs.ensure();
 }
